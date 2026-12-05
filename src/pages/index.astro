@@ -11,7 +11,8 @@ import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
-import { faqs, site, whatsappLink } from '../data/site';
+import Marquee from '../components/Marquee.astro';
+import { faqs, process, services, site, whatsappLink } from '../data/site';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
@@ -28,6 +29,8 @@ const faqLd = {
   jsonLd={faqLd}
 >
   <Hero />
+
+  <Marquee rows={[services.map((s) => s.short), process.map((p) => p.title)]} />
 
   <!-- Services -------------------------------------------------------- -->
   <section class="section" aria-labelledby="services-title" id="services">

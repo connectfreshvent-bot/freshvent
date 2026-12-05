@@ -1,0 +1,507 @@
+/* ==========================================================================
+   Freshvent motion layer
+   Works with src/scripts/motion.ts. Every effect has a resting state that
+   reads correctly without JavaScript or with reduced motion.
+   ========================================================================== */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --intro-d: 0s;
+}
+
+/* Smooth scrolling (Lenis) --------------------------------------------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* First-visit intro: hero content waits for the curtain to lift */
+html.intro .hero,
+html.intro .phero,
+html.intro .post-hero {
+  --intro-d: 1.05s;
+}
+
+html.intro .hdr {
+  animation: hdr-drop 0.9s var(--ease-out-expo) 1.2s backwards;
+}
+
+@keyframes hdr-drop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* Fade-up reveals honour the intro delay */
+html.js .reveal {
+  transition-delay: calc(var(--i, 0) * 90ms + var(--intro-d));
+}
+
+/* Kicker "=" bars extend as the label arrives */
+html.js .kicker.reveal::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 90ms + 260ms + var(--intro-d));
+}
+
+html.js .kicker.reveal.is-in::before {
+  transform: none;
+}
+
+/* ==========================================================================
+   Split headings: words rise out of masks
+   ========================================================================== */
+
+html.js .reveal.is-split {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Each word is its own inline-block, so inherited text-indent (the quote's hanging punctuation)
+   must be reset or every word would shift into its neighbour. */
+.is-split .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.1em 0.06em 0.2em;
+  margin: -0.1em -0.06em -0.2em;
+  text-indent: 0;
+}
+
+.is-split .wi {
+  display: inline-block;
+  text-indent: 0;
+}
+
+html.js .is-split:not([data-split='scrub']) .wi {
+  transform: translate3d(0, 115%, 0) rotate(6deg);
+  transform-origin: 0 100%;
+  transition: transform 1.2s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 80ms + var(--wi) * 48ms + var(--intro-d));
+}
+
+html.js .is-split.is-in:not([data-split='scrub']) .wi {
+  transform: none;
+}
+
+/* Scroll-lit paragraphs: each word brightens as the reader reaches it */
+html.js [data-split='scrub'].is-split .w {
+  overflow: visible;
+}
+
+html.js [data-split='scrub'].is-split .wi {
+  opacity: clamp(0.16, calc((var(--p, 1) - 0.2 - var(--wi) / var(--wn) * 0.32) / 0.05), 1);
+  transition: opacity 0.25s linear;
+}
+
+/* ==========================================================================
+   Image wipes and parallax
+   ========================================================================== */
+
+html.js .wipe {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.5s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 90ms + var(--intro-d));
+}
+
+html.js .wipe.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+html.js .wipe.chamfer {
+  clip-path: polygon(0 100%, calc(100% - var(--chamfer)) 100%, 100% 100%, 100% 100%, 0 100%);
+}
+
+html.js .wipe.chamfer.is-in {
+  clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%);
+}
+
+html.js .wipe.chamfer--bl {
+  clip-path: polygon(0 100%, 100% 100%, 100% 100%, var(--chamfer) 100%, 0 100%);
+}
+
+html.js .wipe.chamfer--bl.is-in {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer)));
+}
+
+html.js .wipe img {
+  scale: 1.35;
+  transition:
+    scale 1.9s var(--ease-out-expo),
+    transform 1.2s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms + var(--intro-d)), 0s;
+}
+
+html.js .wipe.is-in img {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-parallax] img {
+    translate: 0 calc((var(--p, 0.5) - 0.5) * var(--par, 13%));
+  }
+
+  html.js [data-parallax]:not(.wipe) img,
+  html.js .wipe.is-in[data-parallax] img {
+    scale: 1.15;
+  }
+}
+
+/* ==========================================================================
+   Buttons: fill sweeps from the pointer, big buttons are magnetic
+   ========================================================================== */
+
+.btn {
+  --btn-fill: var(--ink-950);
+  --btn-fill-text: #fff;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    border-color 0.45s var(--ease-out),
+    color 0.45s var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    translate 0.7s var(--ease-out-expo);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 260%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--btn-fill);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.65s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn--primary,
+.btn--ghost {
+  --btn-fill: var(--ink-950);
+  --btn-fill-text: #fff;
+}
+
+.theme-dark .btn--primary,
+.theme-dark .btn--ghost,
+.hdr[data-state='top'] .btn--primary {
+  --btn-fill: #fff;
+  --btn-fill-text: var(--ink-1000);
+}
+
+.btn--ink {
+  --btn-fill: var(--orange-500);
+  --btn-fill-text: var(--ink-1000);
+}
+
+@media (hover: hover) {
+  .btn:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .btn:hover {
+    color: var(--btn-fill-text);
+  }
+
+  .btn--primary:hover {
+    background: var(--orange-500);
+  }
+
+  .btn--ink:hover {
+    background: var(--ink-900);
+  }
+
+  .btn--ghost:hover {
+    border-color: var(--btn-fill);
+    background: transparent;
+  }
+}
+
+/* ==========================================================================
+   Tilt cards
+   ========================================================================== */
+
+[data-tilt] {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+[data-tilt].is-tilting {
+  transition-duration: 0.3s;
+}
+
+html.js .wipe[data-tilt] {
+  transition:
+    clip-path 1.5s var(--ease-out-expo) calc(var(--i, 0) * 90ms + var(--intro-d)),
+    transform 0.9s var(--ease-out-expo);
+}
+
+html.js .wipe[data-tilt].is-tilting {
+  transition:
+    clip-path 1.5s var(--ease-out-expo),
+    transform 0.3s var(--ease-out-expo);
+}
+
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(45% 55% at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.2), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.is-tilting > .tilt-glare {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Blueprint spotlight: grid lines light up around the pointer
+   ========================================================================== */
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(380px circle at var(--sx, 50%) var(--sy, 50%), rgb(76 138 198 / 0.16), transparent 70%),
+    linear-gradient(rgb(141 184 226 / 0.32) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(141 184 226 / 0.32) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    72px 72px,
+    72px 72px;
+  background-position:
+    0 0,
+    -1px -1px,
+    -1px -1px;
+  -webkit-mask-image: radial-gradient(300px circle at var(--sx, 50%) var(--sy, 50%), #000, transparent 72%);
+  mask-image: radial-gradient(300px circle at var(--sx, 50%) var(--sy, 50%), #000, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.spotlight.is-lit {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Cursor follower (fine pointers only; created by motion.ts)
+   ========================================================================== */
+
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+.cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.cursor__ring {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--orange-500);
+  border-radius: 50%;
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    opacity 0.3s linear;
+}
+
+.cursor[data-mode='link'] .cursor__ring {
+  transform: scale(1.55);
+  background: rgb(242 107 53 / 0.12);
+}
+
+.cursor[data-mode='text'] .cursor__ring {
+  transform: scale(0.3);
+  opacity: 0;
+}
+
+.cursor[data-down='true'] .cursor__ring {
+  transform: scale(0.75);
+}
+
+.cursor[data-mode='label'] .cursor__ring {
+  transform: scale(2.6);
+  background: var(--orange-500);
+}
+
+.cursor__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-1000);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+  transition:
+    opacity 0.25s linear,
+    transform 0.5s var(--ease-out-expo);
+}
+
+.cursor[data-mode='label'] .cursor__label {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.js [data-cursor] {
+    cursor: none;
+  }
+}
+
+/* ==========================================================================
+   Page transitions (cross-document view transitions)
+   The new page wipes up over the old one; the header stays put.
+   ========================================================================== */
+
+.hdr {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(root) {
+  animation: vt-old 0.7s var(--ease-in-out) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-new 0.9s var(--ease-out-expo) both;
+}
+
+::view-transition-group(site-header) {
+  animation-duration: 0.5s;
+}
+
+@keyframes vt-old {
+  to {
+    transform: translateY(-6vh);
+    filter: brightness(0.55);
+  }
+}
+
+@keyframes vt-new {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(10vh);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Page lifts off the footer
+   The page's bottom corners are rounded with two footer-coloured fillets (plain paint, no
+   clipping or masks, which Chrome can composite as see-through holes), and the footer's
+   content rises from beneath as it scrolls into view.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --curtain-r: clamp(20px, 1rem + 2.4vw, 48px);
+  }
+
+  body {
+    background: var(--ink-1000);
+  }
+
+  /* Above the footer, so the footer's content can rise from underneath it */
+  main {
+    position: relative;
+    z-index: 1;
+    background: var(--bg);
+  }
+
+  main::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    height: var(--curtain-r);
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 100% 0, transparent calc(var(--curtain-r) - 0.75px), var(--ink-1000) var(--curtain-r)) left bottom / var(--curtain-r) var(--curtain-r) no-repeat,
+      radial-gradient(circle at 0 0, transparent calc(var(--curtain-r) - 0.75px), var(--ink-1000) var(--curtain-r)) right bottom / var(--curtain-r) var(--curtain-r) no-repeat;
+  }
+
+  html.js .ftr > .container {
+    translate: 0 calc((1 - var(--p, 1)) * -30%);
+  }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .wipe,
+  html.js .wipe.is-in {
+    clip-path: none;
+  }
+
+  html.js .wipe.chamfer,
+  html.js .wipe.chamfer.is-in {
+    clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%);
+  }
+
+  html.js .wipe.chamfer--bl,
+  html.js .wipe.chamfer--bl.is-in {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer)));
+  }
+
+  html.js .wipe img {
+    scale: 1;
+  }
+
+  html.js .kicker.reveal::before {
+    transform: none;
+  }
+
+  [data-tilt] {
+    transform: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

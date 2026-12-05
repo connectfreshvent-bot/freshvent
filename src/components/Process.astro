@@ -11,58 +11,89 @@ const {
   intro = 'A clear sequence that keeps mechanical and electrical work coordinated, with one team accountable for the result.',
   quote = true,
 } = Astro.props;
+
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section class="section theme-dark blueprint proc" aria-labelledby="proc-title" data-proc>
-  <div class="container">
-    <div class="section-head section-head--split">
-      <div class="stack" style="--stack:1.25rem">
-        <p class="kicker reveal">How we work</p>
-        <h2 id="proc-title" class="reveal" style="--i:1">{title}</h2>
-      </div>
-      <p class="reveal" style="--i:2">{intro}</p>
-    </div>
+<!--
+  Desktop with motion: the stage pins while the visitor scrolls, air fills the duct and each step
+  lights up in turn (progress comes from data-scrub="pin" in scripts/motion.ts).
+  Everywhere else it is a static sequence with air pulsing through the duct.
+-->
+<section class="section theme-dark blueprint proc" aria-labelledby="proc-title" data-proc data-spotlight>
+  <div class="proc__pin" data-scrub="pin" data-scrub-steps={process.length}>
+    <div class="proc__stage">
+      <div class="container proc__inner">
+        <span class="proc__reel" aria-hidden="true">
+          <span class="proc__reel-track">
+            {process.map((_, i) => <span>{pad(i + 1)}</span>)}
+          </span>
+        </span>
 
-    <ol class="proc__steps">
-      <li class="proc__duct" aria-hidden="true">
-        <span class="proc__tube"><span class="proc__air"></span></span>
-      </li>
-      {
-        process.map((step, i) => (
-          <li class="proc__step reveal" style={`--i:${i};--n:${i}`}>
-            <span class="proc__node">
-              <span>{String(i + 1).padStart(2, '0')}</span>
+        <div class="section-head section-head--split">
+          <div class="stack" style="--stack:1.25rem">
+            <p class="kicker reveal">How we work</p>
+            <h2 id="proc-title" class="reveal" style="--i:1">{title}</h2>
+          </div>
+          <p class="reveal" style="--i:2">{intro}</p>
+        </div>
+
+        <ol class="proc__steps">
+          <li class="proc__duct" aria-hidden="true">
+            <span class="proc__tube">
+              <span class="proc__air"></span>
+              <span class="proc__fill"></span>
             </span>
-            <h3 class="proc__title">{step.title}</h3>
-            <p class="proc__text">{step.text}</p>
           </li>
-        ))
-      }
-    </ol>
+          {
+            process.map((step, i) => (
+              <li class="proc__step reveal" style={`--i:${i};--n:${i}`} data-step-i={i}>
+                <span class="proc__node">
+                  <span>{pad(i + 1)}</span>
+                </span>
+                <h3 class="proc__title">{step.title}</h3>
+                <p class="proc__text">{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
 
-    {
-      quote && (
+  {
+    quote && (
+      <div class="container">
         <figure class="proc__quote reveal">
           <blockquote>
-            <p>
+            <p data-split="scrub" data-scrub>
               “When the mechanical and electrical teams work separately, you end up with cables in the wrong spot and a
               panel nobody can reach. That is why we handle both ourselves: one team, one plan.”
             </p>
           </blockquote>
           <figcaption>Freshvent field notes · Planning ventilation for a new restaurant</figcaption>
         </figure>
-      )
-    }
-  </div>
+      </div>
+    )
+  }
 </section>
 
 <style>
   .proc {
     --cycle: 6s;
-    overflow: hidden;
+    /* clip, not hidden: the pinned stage needs the page to stay its scroll container */
+    overflow: clip;
     background:
       radial-gradient(60% 70% at 10% 0%, rgb(30 84 130 / 0.28), transparent 70%),
       var(--ink-900);
+  }
+
+  .proc__inner {
+    position: relative;
+  }
+
+  .proc__reel {
+    display: none;
   }
 
   .proc__steps {
@@ -101,6 +132,10 @@ const {
     opacity: 0.85;
   }
 
+  .proc__fill {
+    display: none;
+  }
+
   [data-inview='true'] .proc__air {
     animation: proc-air-y var(--cycle) var(--ease-in-out) infinite;
   }
@@ -136,8 +171,10 @@ const {
     letter-spacing: 0.04em;
     color: var(--text-muted);
     transition:
-      color var(--dur) var(--ease-out),
-      border-color var(--dur) var(--ease-out);
+      color 0.5s var(--ease-out),
+      border-color 0.5s var(--ease-out),
+      background-color 0.5s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
   }
 
   .proc__node::after {
@@ -256,6 +293,134 @@ const {
 
     .proc__step {
       padding-right: 1rem;
+    }
+  }
+
+  /* Pinned, scroll-driven version ------------------------------------- */
+  @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .proc {
+      padding-top: 0;
+    }
+
+    :global(html.js) .proc__pin {
+      height: 260vh;
+    }
+
+    :global(html.js) .proc__stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      align-content: center;
+      padding-top: calc(var(--header-h) * 0.6);
+    }
+
+    /* A giant step number rolls in the empty space above the intro paragraph */
+    :global(html.js) .proc__reel {
+      position: absolute;
+      right: calc(var(--gutter) - 0.06em);
+      bottom: calc(100% - 3.25rem);
+      display: block;
+      height: 1em;
+      overflow: hidden;
+      font-size: clamp(10rem, 23vh, 17rem);
+      font-weight: 700;
+      font-stretch: 125%;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgb(141 184 226 / 0.16);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    :global(html.js) .proc__reel-track {
+      display: grid;
+      transform: translateY(calc(var(--step, 0) * -1em));
+      transition: transform 0.9s var(--ease-out-expo);
+    }
+
+    :global(html.js) .proc__reel-track span {
+      height: 1em;
+    }
+
+    :global(html.js) .proc__air {
+      display: none;
+    }
+
+    :global(html.js) .proc__fill {
+      display: block;
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      bottom: 3px;
+      width: calc((100% - 6px) * min(1, var(--p, 0) * 1.08));
+      border-radius: 999px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 18px, rgb(255 255 255 / 0.35) 18px 20px),
+        linear-gradient(90deg, var(--blue-600), var(--blue-300) 80%, #fff);
+      background-size:
+        40px 100%,
+        100% 100%;
+      box-shadow:
+        0 0 14px rgb(141 184 226 / 0.55),
+        0 0 40px rgb(76 138 198 / 0.35);
+      animation: proc-flow 0.9s linear infinite;
+    }
+
+    @keyframes proc-flow {
+      to {
+        background-position:
+          40px 0,
+          0 0;
+      }
+    }
+
+    :global(html.js) .proc__node::after {
+      animation: none;
+    }
+
+    /* The step stays put (its node sits on the duct); only its words rise and brighten */
+    :global(html.js) .proc .proc__step.reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    :global(html.js) .proc__step .proc__title,
+    :global(html.js) .proc__step .proc__text {
+      opacity: 0.2;
+      transform: translate3d(0, 26px, 0);
+      transition:
+        opacity 0.6s var(--ease-out),
+        transform 0.9s var(--ease-out-expo);
+    }
+
+    :global(html.js) .proc__step .proc__text {
+      transition-delay: 80ms;
+    }
+
+    :global(html.js) .proc__step.is-on .proc__title,
+    :global(html.js) .proc__step.is-on .proc__text {
+      opacity: 1;
+      transform: none;
+    }
+
+    :global(html.js) .proc__step:not(.is-on) .proc__node {
+      opacity: 0.5;
+    }
+
+    :global(html.js) .proc__step.is-on .proc__node {
+      border-color: var(--blue-300);
+      color: #fff;
+    }
+
+    :global(html.js) .proc__step.is-current .proc__node {
+      background: var(--orange-500);
+      border-color: var(--orange-500);
+      color: var(--ink-1000);
+      box-shadow:
+        0 0 0 8px rgb(242 107 53 / 0.14),
+        0 0 36px rgb(242 107 53 / 0.45);
     }
   }
 

@@ -17,7 +17,7 @@ interface Props {
 const { kicker, title, lede, crumbs = [], compact = false } = Astro.props;
 ---
 
-<section class:list={['phero theme-dark blueprint', compact && 'phero--compact']}>
+<section class:list={['phero theme-dark blueprint', compact && 'phero--compact']} data-spotlight>
   <div class="container phero__inner">
     <div class="phero__ducts" aria-hidden="true">
       <AirflowLines lines={5} gap={13} bendX={960} startY={-84} drop={330} accentLine={3} />

@@ -1,0 +1,133 @@
+---
+/**
+ * First-visit intro: the logo mark draws itself, fills, and the curtain lifts into the page.
+ * Shown once per browser session, never with reduced motion (decided by an inline script in Base).
+ * It never blocks input: the overlay ignores pointer events and is removed after it plays.
+ */
+import Logo from './Logo.astro';
+---
+
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro__inner">
+    <Logo variant="mark" class="intro__mark" draw />
+    <span class="intro__bar"><i></i></span>
+    <span class="intro__label">Engineering better kitchen airflow</span>
+  </div>
+</div>
+
+<style>
+  .intro {
+    display: none;
+  }
+
+  :global(html.intro) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(50% 50% at 50% 50%, rgb(30 84 130 / 0.35), transparent 70%),
+      var(--ink-1000);
+    pointer-events: none;
+    clip-path: inset(0 0 0 0);
+    animation: intro-lift 0.85s var(--ease-in-out) 1s forwards;
+  }
+
+  .intro__inner {
+    display: grid;
+    justify-items: center;
+    gap: 1.6rem;
+    animation: intro-inner-out 0.6s var(--ease-in-out) 0.95s forwards;
+  }
+
+  .intro :global(.intro__mark) {
+    width: clamp(110px, 12vw, 168px);
+    height: auto;
+    color: #fff;
+    overflow: visible;
+  }
+
+  .intro :global(.intro__mark path) {
+    fill-opacity: 0;
+    stroke: currentColor;
+    stroke-width: 6;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      intro-draw 0.85s var(--ease-in-out) 0.05s forwards,
+      intro-fill 0.4s ease 0.6s forwards;
+  }
+
+  .intro :global(.intro__mark path[fill='#F26B35']) {
+    stroke: var(--orange-500);
+    animation-delay: 0.3s, 0.7s;
+  }
+
+  .intro__bar {
+    position: relative;
+    width: 168px;
+    height: 2px;
+    overflow: hidden;
+    background: rgb(141 184 226 / 0.16);
+  }
+
+  .intro__bar i {
+    position: absolute;
+    inset: 0;
+    background: var(--orange-500);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: intro-bar 0.95s var(--ease-in-out) forwards;
+  }
+
+  .intro__label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint, #7489a0);
+    opacity: 0;
+    animation: intro-label 0.6s ease 0.25s forwards;
+  }
+
+  @keyframes intro-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes intro-fill {
+    to {
+      fill-opacity: 1;
+      stroke-width: 0;
+    }
+  }
+
+  @keyframes intro-bar {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes intro-label {
+    to {
+      opacity: 1;
+      letter-spacing: 0.16em;
+    }
+  }
+
+  @keyframes intro-inner-out {
+    to {
+      opacity: 0;
+      transform: translateY(-36px);
+    }
+  }
+
+  @keyframes intro-lift {
+    to {
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+    }
+  }
+</style>

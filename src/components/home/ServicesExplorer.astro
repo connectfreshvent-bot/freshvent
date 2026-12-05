@@ -271,8 +271,18 @@ import { services } from '../../data/site';
         visibility 0s;
     }
 
+    /* The incoming photo wipes up through its chamfered frame */
+    .svx__panel .svx__media {
+      clip-path: polygon(0 100%, calc(100% - var(--chamfer)) 100%, 100% 100%, 100% 100%, 0 100%);
+      transition: clip-path 0.9s var(--ease-out-expo);
+    }
+
+    .svx__panel.is-active .svx__media {
+      clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%);
+    }
+
     .svx__panel .svx__media :global(img) {
-      transform: scale(1.06);
+      transform: scale(1.18);
     }
 
     .svx__panel.is-active .svx__media :global(img) {

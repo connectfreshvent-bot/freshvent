@@ -15,8 +15,8 @@ const dateLabel = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'sho
 ---
 
 <article class:list={['pc', featured && 'pc--featured', 'reveal']} style={`--i:${index}`}>
-  <a href={`/blog/${post.id}`} class="pc__link">
-    <div class="pc__media chamfer">
+  <a href={`/blog/${post.id}`} class="pc__link" data-cursor="Read">
+    <div class="pc__media chamfer wipe" data-parallax>
       <Picture
         src={cover}
         alt={coverAlt}

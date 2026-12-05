@@ -3,11 +3,15 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
+import '../styles/motion.css';
 import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import monoLatin400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import monoLatin500 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
+import Intro from '../components/Intro.astro';
 import { site } from '../data/site';
 
 interface Crumb {
@@ -98,6 +102,9 @@ const ld = [business, crumbLd, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [js
     {noindex && <meta name="robots" content="noindex" />}
 
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <!-- The mono labels sit above the fold on every page: load them with the first layout, not after it -->
+    <link rel="preload" href={monoLatin500} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoLatin400} as="font" type="font/woff2" crossorigin />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -123,12 +130,23 @@ const ld = [business, crumbLd, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [js
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <script is:inline>
-      document.documentElement.classList.replace('no-js', 'js');
+      (function () {
+        var d = document.documentElement;
+        d.classList.replace('no-js', 'js');
+        // Play the intro once per session, before first paint so the page never flashes underneath.
+        try {
+          if (!sessionStorage.getItem('fv:intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            d.classList.add('intro');
+            sessionStorage.setItem('fv:intro', '1');
+          }
+        } catch (e) {}
+      })();
     </script>
 
     {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
   </head>
   <body>
+    <Intro />
     <a class="skip-link" href="#main">Skip to content</a>
     <Header path={path} />
     <main id="main">
@@ -138,7 +156,10 @@ const ld = [business, crumbLd, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [js
     <WhatsAppFab />
 
     <script>
+      import { initMotion } from '../scripts/motion';
       import { initReveal } from '../scripts/reveal';
+      // Motion first: it splits headings so the reveal observer animates the pieces.
+      initMotion();
       initReveal();
     </script>
   </body>

@@ -140,4 +140,5 @@ vercel.json       redirects, headers, clean URLs
 ## Maintenance notes
 
 - Astro is pinned to **7.3.x** because newer 7.x releases need Node 22.23.4 or later. Once your local Node is updated, run `npm install astro@latest @astrojs/sitemap@latest`, then `npm run build` and `npm run check`. The newer release also clears the two moderate `npm audit` notices; neither affects a static site like this one.
-- The site ships about 15 KB of JavaScript in total. With JavaScript turned off, every page's content stays readable; the phone menu, the form and the interactive tools need it.
+- The site ships about 16 KB of JavaScript in total (gzipped), most of it the motion layer. With JavaScript turned off, every page's content stays readable; the phone menu, the form and the interactive tools need it.
+- **Motion** lives in `src/scripts/motion.ts` and `src/styles/motion.css`: smooth scrolling, the first-visit intro, word-by-word headlines, photo wipes and parallax, the pinned "How we work" scene, the kinetic type band, magnetic buttons, the cursor and page transitions. All of it switches off for visitors whose device is set to reduce motion, and every element has a readable resting state without JavaScript.

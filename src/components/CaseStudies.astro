@@ -7,7 +7,7 @@ import { caseStudies } from '../data/site';
   {
     caseStudies.map((c, i) => (
       <article class:list={['case', i % 2 === 1 && 'case--flip']}>
-        <div class="case__media chamfer reveal">
+        <div class="case__media chamfer wipe" data-parallax>
           <Picture
             src={c.photo.src}
             alt={c.photo.alt}

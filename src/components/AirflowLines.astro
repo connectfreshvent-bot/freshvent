@@ -40,9 +40,9 @@ const pulses = paths.map((d, i) => ({
 }));
 ---
 
-<svg class:list={['air', cls]} aria-hidden="true" focusable="false" data-air>
+<svg class:list={['air', 'draw', cls]} aria-hidden="true" focusable="false" data-air>
   <g class="air__base">
-    {paths.map((d) => <path d={d} />)}
+    {paths.map((d, i) => <path d={d} pathLength="1000" style={`--li:${i}`} />)}
   </g>
   <g class="air__pulses">
     {
@@ -81,6 +81,28 @@ const pulses = paths.map((d, i) => ({
     stroke-width: 1.25;
   }
 
+  /* Runs draw in from the left the first time they come into view */
+  :global(html.js) .air.draw .air__base path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    transition: stroke-dashoffset 2.8s var(--ease-in-out);
+    transition-delay: calc(var(--intro-d, 0s) + var(--li) * 110ms);
+  }
+
+  :global(html.js) .air.draw.is-in .air__base path {
+    stroke-dashoffset: 0;
+  }
+
+  /* Air only starts moving once the duct exists */
+  :global(html.js) .air.draw .air__pulses {
+    opacity: 0;
+    transition: opacity 1s linear calc(var(--intro-d, 0s) + 1.6s);
+  }
+
+  :global(html.js) .air.draw.is-in .air__pulses {
+    opacity: 1;
+  }
+
   /* The full path is ~6,600px long; the visible stretch is the middle. Pulses are short dashes. */
   .air__pulse {
     stroke: var(--blue-300);
@@ -117,6 +139,20 @@ const pulses = paths.map((d, i) => ({
 </style>
 
 <script>
-  import { observeInView } from '../scripts/reveal';
-  observeInView('[data-air]', 0);
+  // The SVG is a 1×1px anchor whose lines spill across its section, so watch the section instead
+  // and only run the pulses while it is on screen.
+  const svgs = Array.from(document.querySelectorAll<SVGElement>('[data-air]'));
+  const bySection = new Map<Element, SVGElement[]>();
+  for (const svg of svgs) {
+    const host = svg.closest('section, header, footer') ?? svg.parentElement ?? svg;
+    bySection.set(host, [...(bySection.get(host) ?? []), svg]);
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) bySection.get(e.target)?.forEach((svg) => (svg.dataset.inview = String(e.isIntersecting)));
+    });
+    bySection.forEach((_, host) => io.observe(host));
+  } else {
+    svgs.forEach((svg) => (svg.dataset.inview = 'true'));
+  }
 </script>

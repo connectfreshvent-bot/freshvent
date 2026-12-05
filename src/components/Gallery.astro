@@ -48,6 +48,8 @@ const counts = {
           <button
             type="button"
             class="gal__btn"
+            data-cursor="View"
+            data-tilt="7"
             data-full={p.full}
             data-caption={p.caption}
             data-alt={p.alt}
@@ -73,7 +75,7 @@ const counts = {
     }
   </ul>
 
-  <dialog class="lb" aria-label="Project photo viewer" data-lb>
+  <dialog class="lb" aria-label="Project photo viewer" data-lb data-lenis-prevent>
     <div class="lb__top">
       <span class="lb__count" data-lb-count>01 / 08</span>
       <button type="button" class="lb__icon" data-lb-close aria-label="Close viewer">

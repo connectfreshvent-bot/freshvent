@@ -1,0 +1,100 @@
+---
+/**
+ * Giant kinetic type band. Rows drift in opposite directions, speed up with scroll velocity,
+ * reverse when the visitor scrolls back up, and lean into fast scrolls (scripts/motion.ts).
+ * Decorative: the same words appear as real content elsewhere on the page.
+ */
+interface Props {
+  rows: string[][];
+  tone?: 'light' | 'dark';
+}
+
+const { rows, tone = 'light' } = Astro.props;
+---
+
+<div class:list={['mq', tone === 'dark' && 'mq--dark theme-dark']} aria-hidden="true" data-marquee-root>
+  {
+    rows.map((items, r) => (
+      <div class:list={['mq__row', r % 2 === 1 && 'mq__row--outline']} data-marquee={r % 2 === 0 ? 1 : -1} data-speed={r % 2 === 0 ? 0.75 : 0.55}>
+        <div class="mq__track">
+          {[0, 1].map(() => (
+            <div class="mq__set">
+              {[...items, ...items].map((t) => (
+                <span class="mq__item">
+                  {t}
+                  <i class="mq__sep" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .mq {
+    position: relative;
+    display: grid;
+    gap: 0.1em;
+    padding-block: clamp(2.75rem, 1.5rem + 3.5vw, 5rem);
+    overflow: clip;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(3rem, 1.4rem + 6.6vw, 8.75rem);
+    user-select: none;
+  }
+
+  .mq__row {
+    white-space: nowrap;
+    transform: skewX(var(--skew, 0deg));
+  }
+
+  .mq__track {
+    display: inline-flex;
+    will-change: transform;
+  }
+
+  .mq__set {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .mq__item {
+    display: inline-flex;
+    align-items: center;
+    padding-right: 0.34em;
+    font-weight: 640;
+    font-stretch: 125%;
+    letter-spacing: -0.05em;
+    line-height: 1.02;
+    color: var(--text-strong);
+  }
+
+  /* The logo's "=" mark between phrases */
+  .mq__sep {
+    flex: none;
+    width: 0.46em;
+    height: 0.27em;
+    margin-left: 0.34em;
+    border-radius: 0.04em;
+    background:
+      linear-gradient(var(--orange-500), var(--orange-500)) top / 100% 36% no-repeat,
+      linear-gradient(var(--orange-500), var(--orange-500)) bottom / 100% 36% no-repeat;
+  }
+
+  .mq__row--outline .mq__item {
+    color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.012em) var(--blue-500);
+  }
+
+  .mq--dark {
+    background: var(--ink-950);
+    border-bottom-color: var(--line);
+  }
+
+  .mq--dark .mq__row--outline .mq__item {
+    -webkit-text-stroke-color: var(--blue-300);
+  }
+</style>

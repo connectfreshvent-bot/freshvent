@@ -19,7 +19,7 @@ const notes = [
 ];
 ---
 
-<section class="hero theme-dark blueprint" aria-labelledby="hero-title">
+<section class="hero theme-dark blueprint" aria-labelledby="hero-title" data-scrub="exit" data-spotlight>
   <div class="container hero__inner">
     <p class="kicker reveal">Commercial kitchen ventilation · Pan-India</p>
     <h1 id="hero-title" class="display hero__title reveal" style="--i:1">
@@ -49,8 +49,8 @@ const notes = [
         </div>
       </div>
 
-      <figure class="hero__visual reveal" style="--i:2">
-        <div class="hero__frame chamfer">
+      <figure class="hero__visual">
+        <div class="hero__frame chamfer wipe" style="--i:2" data-tilt="5" data-parallax>
           <Picture
             src={photos.heroKitchen.src}
             alt={photos.heroKitchen.alt}
@@ -73,7 +73,7 @@ const notes = [
             }
           </div>
         </div>
-        <figcaption class="hero__caption">
+        <figcaption class="hero__caption reveal" style="--i:5">
           <span>Fig. 01</span>
           <span>Full-line exhaust hood · completed installation</span>
         </figcaption>
@@ -272,6 +272,54 @@ const notes = [
     100% {
       opacity: 0;
       transform: scale(1.6);
+    }
+  }
+
+  /* Callouts arrive after the photo has wiped open: dot, then leader line, then label */
+  :global(html.js) .note__dot {
+    scale: 0;
+    transition: scale 0.7s var(--ease-out-expo);
+    transition-delay: calc(var(--intro-d) + 1.15s + var(--i) * 0.22s);
+  }
+
+  :global(html.js) .note__line {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.6s var(--ease-out-expo);
+    transition-delay: calc(var(--intro-d) + 1.3s + var(--i) * 0.22s);
+  }
+
+  :global(html.js) .note--left .note__line {
+    transform-origin: right center;
+  }
+
+  :global(html.js) .note__label {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.7s var(--ease-out-expo);
+    transition-delay: calc(var(--intro-d) + 1.45s + var(--i) * 0.22s);
+  }
+
+  :global(html.js) .note--left .note__label {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  :global(html.js) .hero__frame.is-in .note__dot {
+    scale: 1;
+  }
+
+  :global(html.js) .hero__frame.is-in .note__line {
+    transform: none;
+  }
+
+  :global(html.js) .hero__frame.is-in .note__label {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Scrolling away: the content sinks and fades behind the next section */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .hero__inner {
+      translate: 0 calc(var(--p, 0) * 22vh);
+      opacity: calc(1 - var(--p, 0) * 1.1);
     }
   }
 
