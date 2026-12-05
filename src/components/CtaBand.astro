@@ -1,0 +1,161 @@
+---
+import AirflowLines from './AirflowLines.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../data/site';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+
+const {
+  title = 'Planning a commercial kitchen project?',
+  text = 'Tell us about your kitchen and we will get back to you with the next steps. The earlier we see the layout, the more rework we can save you.',
+} = Astro.props;
+---
+
+<section class="cta theme-dark blueprint" aria-labelledby="cta-title">
+  <div class="container cta__grid">
+    <div class="cta__ducts" aria-hidden="true">
+      <AirflowLines lines={5} gap={14} bendX={1460} startY={-96} drop={260} accentLine={1} />
+    </div>
+    <div class="cta__copy">
+      <p class="kicker reveal">Start a project</p>
+      <h2 id="cta-title" class="cta__title reveal" style="--i:1">{title}</h2>
+      <p class="lede reveal" style="--i:2">{text}</p>
+      <div class="btn-row reveal" style="--i:3">
+        <Button href="/contact" size="lg">Get a free quote</Button>
+        <Button href={whatsappLink('Hi Freshvent, I would like to discuss a kitchen ventilation project.')} variant="ghost" icon="whatsapp" size="lg" external>
+          Chat on WhatsApp
+        </Button>
+      </div>
+    </div>
+
+    <ul class="cta__direct reveal" style="--i:3" aria-label="Contact Freshvent directly">
+      <li>
+        <a href={`tel:${site.phone}`}>
+          <span class="cta__label">Call</span>
+          <span class="cta__value">{site.phoneDisplay}</span>
+          <Icon name="arrow-up-right" size={20} class="cta__go" />
+        </a>
+      </li>
+      <li>
+        <a href={`mailto:${site.email}`}>
+          <span class="cta__label">Email</span>
+          <span class="cta__value" set:html={site.emailDisplay} />
+          <Icon name="arrow-up-right" size={20} class="cta__go" />
+        </a>
+      </li>
+      <li>
+        <div>
+          <span class="cta__label">Coverage</span>
+          <span class="cta__value">Pan-India, from {site.base}</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(5rem, 3.5rem + 6vw, 9rem);
+    background:
+      radial-gradient(60% 80% at 85% 0%, rgb(30 84 130 / 0.35), transparent 70%),
+      var(--ink-950);
+  }
+
+  .cta__grid {
+    position: relative;
+    display: grid;
+    gap: 3.5rem;
+    align-items: end;
+  }
+
+  .cta__ducts {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    z-index: -1;
+  }
+
+  @media (min-width: 760px) {
+    .cta__ducts {
+      display: block;
+    }
+  }
+
+  .cta__copy {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 760px;
+  }
+
+  .cta__title {
+    max-width: 15ch;
+    font-size: clamp(2.4rem, 1.35rem + 3.3vw, 4.25rem);
+    font-stretch: var(--stretch-display);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .cta__copy .btn-row {
+    margin-top: 0.75rem;
+  }
+
+  .cta__direct {
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .cta__direct li > * {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.15rem 2.5rem 1.15rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cta__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .cta__value {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .cta__direct :global(.cta__go) {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--text-faint);
+    transition:
+      transform var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+
+  .cta__direct a:hover :global(.cta__go) {
+    color: var(--orange-500);
+    transform: translate(3px, -3px);
+  }
+
+  @media (min-width: 1024px) {
+    .cta__grid {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 5rem;
+    }
+  }
+</style>

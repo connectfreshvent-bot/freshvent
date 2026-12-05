@@ -1,0 +1,520 @@
+---
+/**
+ * Enquiry form with no backend: it composes a structured brief and hands it to WhatsApp or the
+ * visitor's email app. Drafts are kept in localStorage so nothing is lost if they navigate away.
+ */
+import Icon from './Icon.astro';
+import { services } from '../data/site';
+
+const projectTypes = ['New kitchen fit-out', 'Upgrade or replacement', 'Service or repair', 'Not sure yet'];
+---
+
+<div class="cf" data-cf id="enquiry">
+  <form class="cf__form" novalidate data-cf-form>
+    <div class="cf__head">
+      <p class="kicker">Project brief</p>
+      <h2 class="cf__title">Request a free quote</h2>
+      <p class="cf__sub">Takes about a minute. Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+    </div>
+
+    <div class="cf__grid">
+      <div class="field">
+        <label for="cf-name">Full name <span aria-hidden="true">*</span></label>
+        <input id="cf-name" name="name" autocomplete="name" required aria-describedby="cf-name-err" />
+        <p class="field__err" id="cf-name-err" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="cf-phone">Phone number <span aria-hidden="true">*</span></label>
+        <input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+91" aria-describedby="cf-phone-err" />
+        <p class="field__err" id="cf-phone-err" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="cf-email">Email address</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" aria-describedby="cf-email-err" />
+        <p class="field__err" id="cf-email-err" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="cf-city">City</label>
+        <input id="cf-city" name="city" autocomplete="address-level2" />
+      </div>
+    </div>
+
+    <fieldset class="field">
+      <legend>Project type</legend>
+      <div class="chips">
+        {
+          projectTypes.map((t, i) => (
+            <label class="chip">
+              <input type="radio" name="projectType" value={t} checked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>What do you need? <span class="field__hint">Choose any</span></legend>
+      <div class="chips">
+        {
+          services.map((s) => (
+            <label class="chip chip--check">
+              <input type="checkbox" name="services" value={s.id} data-label={s.short} />
+              <span>
+                <Icon name="check" size={16} />
+                {s.short}
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="cf-msg">Tell us about your kitchen <span aria-hidden="true">*</span></label>
+      <textarea
+        id="cf-msg"
+        name="message"
+        rows="6"
+        required
+        placeholder="Cooking equipment, rough layout, timeline, anything you already know about the duct route…"
+        aria-describedby="cf-msg-err"></textarea>
+      <p class="field__err" id="cf-msg-err" aria-live="polite"></p>
+    </div>
+
+    <div class="cf__actions">
+      <button type="submit" class="btn btn--primary btn--lg" value="whatsapp" data-cf-submit>
+        <Icon name="whatsapp" />
+        <span>Send via WhatsApp</span>
+      </button>
+      <button type="submit" class="btn btn--ghost btn--lg" value="email" data-cf-submit>
+        <Icon name="mail" />
+        <span>Send by email</span>
+      </button>
+    </div>
+    <p class="cf__fine">
+      Your details go straight to Freshvent through WhatsApp or your own email app. Nothing is stored on this website.
+    </p>
+  </form>
+
+  <div class="cf__done" data-cf-done hidden tabindex="-1">
+    <span class="cf__done-icon"><Icon name="check" size={28} /></span>
+    <h2 class="cf__title" data-cf-done-title>Your enquiry is ready</h2>
+    <p class="cf__sub" data-cf-done-text>We opened WhatsApp with your brief filled in. Just press send.</p>
+    <div class="cf__actions">
+      <a class="btn btn--primary" href="#" target="_blank" rel="noopener" data-cf-reopen>
+        <span>Open it again</span>
+      </a>
+      <button type="button" class="btn btn--ghost" data-cf-copy>
+        <Icon name="copy" />
+        <span>Copy enquiry text</span>
+      </button>
+    </div>
+    <button type="button" class="link cf__restart" data-cf-restart>Start a new enquiry</button>
+  </div>
+</div>
+
+<style>
+  .cf {
+    position: relative;
+    padding: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+
+  .cf__form {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .cf__head {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .cf__title {
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    letter-spacing: -0.03em;
+  }
+
+  .cf__sub {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .cf__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .cf__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .field label,
+  .field legend {
+    padding: 0;
+    margin-bottom: 0.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+
+  .field legend {
+    margin-bottom: 0.6rem;
+  }
+
+  .field__hint {
+    margin-left: 0.4rem;
+    font-weight: 400;
+    color: var(--text-faint);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--steel-0);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition:
+      border-color var(--dur-fast) linear,
+      box-shadow var(--dur-fast) linear;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 150px;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--steel-400);
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--steel-400);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 4px rgb(76 138 198 / 0.18);
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: #c8372d;
+    box-shadow: 0 0 0 4px rgb(200 55 45 / 0.12);
+  }
+
+  .field__err {
+    min-height: 0;
+    font-size: 0.8125rem;
+    color: #b42318;
+  }
+
+  .field__err:empty {
+    display: none;
+  }
+
+  /* Chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    position: relative;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 42px;
+    padding: 0 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    font-size: 0.9rem;
+    font-weight: 520;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all var(--dur) var(--ease-out);
+  }
+
+  .chip--check span :global(svg) {
+    width: 0;
+    opacity: 0;
+    transition:
+      width var(--dur) var(--ease-out),
+      opacity var(--dur) var(--ease-out);
+  }
+
+  .chip span:hover {
+    border-color: var(--text-strong);
+    color: var(--text-strong);
+  }
+
+  .chip input:checked + span {
+    background: var(--ink-900);
+    border-color: var(--ink-900);
+    color: #fff;
+  }
+
+  .chip--check input:checked + span :global(svg) {
+    width: 16px;
+    opacity: 1;
+    color: var(--orange-500);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .cf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .cf__actions .btn--primary :global(svg) {
+    color: var(--ink-1000);
+  }
+
+  .cf__fine {
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
+
+  /* Done state */
+  .cf__done {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: 2rem 0;
+  }
+
+  .cf__done[hidden] {
+    display: none;
+  }
+
+  .cf__done:focus {
+    outline: none;
+  }
+
+  .cf__done-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 0.5rem;
+    border-radius: 50%;
+    background: rgb(34 160 107 / 0.12);
+    color: #1d8a5b;
+  }
+
+  .cf__restart {
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 520px) {
+    .cf__actions .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { site, whatsappLink } from '../data/contact';
+
+  const root = document.querySelector<HTMLElement>('[data-cf]');
+  const form = root?.querySelector<HTMLFormElement>('[data-cf-form]');
+  const done = root?.querySelector<HTMLElement>('[data-cf-done]');
+
+  if (root && form && done) {
+    const KEY = 'freshvent:enquiry-draft';
+    const fields = {
+      name: form.querySelector<HTMLInputElement>('#cf-name')!,
+      phone: form.querySelector<HTMLInputElement>('#cf-phone')!,
+      email: form.querySelector<HTMLInputElement>('#cf-email')!,
+      city: form.querySelector<HTMLInputElement>('#cf-city')!,
+      message: form.querySelector<HTMLTextAreaElement>('#cf-msg')!,
+    };
+    let lastText = '';
+    let lastHref = '';
+
+    /* ---------- Prefill: saved draft, then URL params (planner, service pages) ---------- */
+    try {
+      const draft = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (draft) {
+        (Object.keys(fields) as (keyof typeof fields)[]).forEach((k) => {
+          if (draft[k]) fields[k].value = draft[k];
+        });
+        if (draft.projectType) {
+          const r = form.querySelector<HTMLInputElement>(`input[name="projectType"][value="${CSS.escape(draft.projectType)}"]`);
+          if (r) r.checked = true;
+        }
+        (draft.services || []).forEach((id: string) => {
+          const c = form.querySelector<HTMLInputElement>(`input[name="services"][value="${CSS.escape(id)}"]`);
+          if (c) c.checked = true;
+        });
+      }
+    } catch {}
+
+    const params = new URLSearchParams(location.search);
+    const svc = params.get('service');
+    if (svc) {
+      const c = form.querySelector<HTMLInputElement>(`input[name="services"][value="${CSS.escape(svc)}"]`);
+      if (c) c.checked = true;
+    }
+    const brief = params.get('brief');
+    if (brief && !fields.message.value.includes(brief)) {
+      fields.message.value = (fields.message.value ? `${fields.message.value}\n\n` : '') + brief;
+    }
+
+    const save = () => {
+      const fd = new FormData(form);
+      const data = {
+        name: fields.name.value,
+        phone: fields.phone.value,
+        email: fields.email.value,
+        city: fields.city.value,
+        message: fields.message.value,
+        projectType: fd.get('projectType'),
+        services: fd.getAll('services'),
+      };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch {}
+    };
+    form.addEventListener('input', save);
+    form.addEventListener('change', save);
+
+    /* ---------- Validation ---------- */
+    const setError = (el: HTMLInputElement | HTMLTextAreaElement, msg: string) => {
+      const err = document.getElementById(`${el.id}-err`);
+      if (err) err.textContent = msg;
+      if (msg) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+      return !msg;
+    };
+
+    const rules: Partial<Record<keyof typeof fields, (v: string) => string>> = {
+      name: (v) => (v.trim().length < 2 ? 'Please enter your name.' : ''),
+      phone: (v) => (v.replace(/\D/g, '').length < 10 ? 'Please enter a phone number with at least 10 digits.' : ''),
+      email: (v) => (v.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? 'That email address doesn’t look right.' : ''),
+      message: (v) => (v.trim().length < 10 ? 'A sentence or two about the kitchen helps us reply properly.' : ''),
+    };
+    const checkField = (k: keyof typeof fields) => setError(fields[k], rules[k]?.(fields[k].value) ?? '');
+
+    const validate = () => {
+      const ok = (Object.keys(rules) as (keyof typeof fields)[]).map(checkField);
+      if (!ok.every(Boolean)) {
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        return false;
+      }
+      return true;
+    };
+
+    // Re-check a flagged field when the visitor leaves it, without moving their focus elsewhere
+    (Object.keys(rules) as (keyof typeof fields)[]).forEach((k) =>
+      fields[k].addEventListener('blur', () => {
+        if (fields[k].getAttribute('aria-invalid') === 'true') checkField(k);
+      }),
+    );
+
+    /* ---------- Compose ---------- */
+    const compose = () => {
+      const fd = new FormData(form);
+      const svcLabels = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')).map(
+        (c) => c.dataset.label,
+      );
+      const details = [`Name: ${fields.name.value.trim()}`, `Phone: ${fields.phone.value.trim()}`];
+      if (fields.email.value.trim()) details.push(`Email: ${fields.email.value.trim()}`);
+      if (fields.city.value.trim()) details.push(`City: ${fields.city.value.trim()}`);
+      details.push(`Project: ${fd.get('projectType')}`);
+      if (svcLabels.length) details.push(`Services: ${svcLabels.join(', ')}`);
+      return ['New enquiry from freshvent.in', '', ...details, '', fields.message.value.trim()].join('\n');
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+      const via = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.value || 'whatsapp';
+      const text = compose();
+      lastText = text;
+
+      if (via === 'email') {
+        const subject = `Kitchen ventilation enquiry: ${fields.name.value.trim()}${fields.city.value.trim() ? `, ${fields.city.value.trim()}` : ''}`;
+        lastHref = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+        window.location.href = lastHref;
+        done.querySelector('[data-cf-done-text]')!.textContent =
+          'We opened your email app with the brief filled in. Just press send. If nothing opened, copy the text below into an email to ' +
+          site.email +
+          '.';
+      } else {
+        lastHref = whatsappLink(text);
+        window.open(lastHref, '_blank', 'noopener');
+        done.querySelector('[data-cf-done-text]')!.textContent =
+          'We opened WhatsApp with your brief filled in. Just press send and our team will pick it up from there.';
+      }
+
+      const reopen = done.querySelector<HTMLAnchorElement>('[data-cf-reopen]')!;
+      reopen.href = lastHref;
+      reopen.target = via === 'email' ? '_self' : '_blank';
+
+      try {
+        localStorage.removeItem(KEY);
+      } catch {}
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    });
+
+    done.querySelector('[data-cf-copy]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const label = btn.querySelector('span')!;
+      try {
+        await navigator.clipboard.writeText(lastText);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Copy failed: select and copy manually';
+      }
+      setTimeout(() => (label.textContent = 'Copy enquiry text'), 2400);
+    });
+
+    done.querySelector('[data-cf-restart]')?.addEventListener('click', () => {
+      form.reset();
+      done.hidden = true;
+      form.hidden = false;
+      fields.name.focus();
+    });
+  }
+</script>

@@ -1,0 +1,122 @@
+---
+/**
+ * Parallel duct runs with a 45° drop, borrowed from the logo, with "air" pulses travelling along them.
+ *
+ * Coordinates are CSS pixels relative to the positioned parent (no viewBox, overflow visible), so the
+ * runs can be placed precisely in whitespace and never cross text. Long horizontal tails reach the
+ * viewport edges; the section clips them.
+ *
+ * Lower lines bend earlier by g·(√2−1), keeping the perpendicular spacing constant through both bends.
+ */
+interface Props {
+  class?: string;
+  lines?: number;
+  gap?: number;
+  /** x of the first bend for the top line */
+  bendX?: number;
+  /** y of the top line */
+  startY?: number;
+  /** vertical (and horizontal) size of the 45° drop */
+  drop?: number;
+  accentLine?: number;
+}
+
+const { class: cls, lines = 5, gap = 14, bendX = 600, startY = 0, drop = 200, accentLine = 2 } = Astro.props;
+
+const k = Math.SQRT2 - 1;
+const paths = Array.from({ length: lines }, (_, i) => {
+  const y = startY + i * gap;
+  const x1 = bendX - i * gap * k;
+  const x2 = x1 + drop;
+  const y2 = y + drop;
+  return `M-2400 ${y.toFixed(1)} H${x1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} H4200`;
+});
+
+const pulses = paths.map((d, i) => ({
+  d,
+  dur: 9 + ((i * 37) % 5) * 1.1,
+  delay: -((i * 2.9) % 9),
+  accent: i === accentLine,
+}));
+---
+
+<svg class:list={['air', cls]} aria-hidden="true" focusable="false" data-air>
+  <g class="air__base">
+    {paths.map((d) => <path d={d} />)}
+  </g>
+  <g class="air__pulses">
+    {
+      pulses.map((p) => (
+        <path
+          d={p.d}
+          pathLength="1000"
+          class:list={['air__pulse', p.accent && 'air__pulse--accent']}
+          style={`--dur:${p.dur}s;--delay:${p.delay}s`}
+        />
+      ))
+    }
+  </g>
+</svg>
+
+<style>
+  .air {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .air path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .air__base path {
+    stroke: rgb(141 184 226 / 0.16);
+    stroke-width: 1.25;
+  }
+
+  /* The full path is ~6,600px long; the visible stretch is the middle. Pulses are short dashes. */
+  .air__pulse {
+    stroke: var(--blue-300);
+    stroke-width: 2;
+    stroke-dasharray: 22 978;
+    stroke-dashoffset: 1000;
+    opacity: 0.9;
+    animation: air-flow var(--dur) linear var(--delay) infinite;
+  }
+
+  .air__pulse--accent {
+    stroke: var(--orange-500);
+    opacity: 1;
+  }
+
+  .air:not([data-inview='true']) .air__pulse {
+    animation-play-state: paused;
+  }
+
+  @keyframes air-flow {
+    from {
+      stroke-dashoffset: 680;
+    }
+    to {
+      stroke-dashoffset: 330;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .air__pulse {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { observeInView } from '../scripts/reveal';
+  observeInView('[data-air]', 0);
+</script>

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/blog-choosing-commercial-kitchen-exhaust-hood", "destination": "/blog/choosing-commercial-kitchen-exhaust-hood", "permanent": true },
+    { "source": "/blog-choosing-commercial-kitchen-exhaust-hood.html", "destination": "/blog/choosing-commercial-kitchen-exhaust-hood", "permanent": true },
+    { "source": "/blog-kitchen-exhaust-maintenance-tips", "destination": "/blog/kitchen-exhaust-maintenance-tips", "permanent": true },
+    { "source": "/blog-kitchen-exhaust-maintenance-tips.html", "destination": "/blog/kitchen-exhaust-maintenance-tips", "permanent": true },
+    { "source": "/blog-planning-restaurant-kitchen-ventilation", "destination": "/blog/planning-restaurant-kitchen-ventilation", "permanent": true },
+    { "source": "/blog-planning-restaurant-kitchen-ventilation.html", "destination": "/blog/planning-restaurant-kitchen-ventilation", "permanent": true },
+    { "source": "/images/freshvent-logo.png", "destination": "/brand/freshvent-logo.png", "permanent": true },
+    { "source": "/images/favicon.png", "destination": "/favicon-192.png", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site, whatsappLink } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Contact', href: '/contact' },
+];
+
+const methods = [
+  {
+    icon: 'whatsapp',
+    label: 'WhatsApp',
+    value: 'Chat with our team',
+    note: 'Fastest. Send photos of the site too.',
+    href: whatsappLink('Hi Freshvent, I would like to discuss a kitchen ventilation project.'),
+    external: true,
+  },
+  { icon: 'phone', label: 'Call', value: site.phoneDisplay, note: 'Talk it through directly.', href: `tel:${site.phone}`, external: false },
+  { icon: 'mail', label: 'Email', value: site.emailDisplay, note: 'Best for drawings and equipment lists.', href: `mailto:${site.email}`, external: false },
+] as const;
+
+const helpful = [
+  { icon: 'file', text: 'Kitchen layout or drawing, even a rough sketch' },
+  { icon: 'list', text: 'Cooking equipment list, and how hard each piece runs at peak time' },
+  { icon: 'camera', text: 'A few photos of the site and ceiling' },
+  { icon: 'calendar', text: 'Your city and target opening date' },
+] as const;
+---
+
+<Base
+  title="Contact Freshvent | Request a Free Quote"
+  description="Tell us about your commercial kitchen ventilation project. Call, WhatsApp or send a project brief for a free quote. Pan-India service from Greater Noida."
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    kicker="Contact"
+    title="Tell us about <em>your kitchen.</em>"
+    lede="Freshvent serves commercial kitchens across India. Share a few details about your project and we will get back to you with the next steps."
+    crumbs={crumbs}
+    compact
+  />
+
+  <section class="section contact">
+    <div class="container contact__grid">
+      <aside class="contact__side">
+        <ul class="methods">
+          {
+            methods.map((m, i) => (
+              <li class="reveal" style={`--i:${i}`}>
+                <a href={m.href} class:list={['method', i === 0 && 'method--primary']} target={m.external ? '_blank' : undefined} rel={m.external ? 'noopener' : undefined}>
+                  <span class="method__icon">
+                    <Icon name={m.icon} size={22} />
+                  </span>
+                  <span class="method__body">
+                    <span class="method__label">{m.label}</span>
+                    <span class="method__value" set:html={m.value} />
+                    <span class="method__note">{m.note}</span>
+                  </span>
+                  <Icon name="arrow-up-right" size={20} class="method__go" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="helpful reveal">
+          <h2 class="helpful__title">What helps us quote faster</h2>
+          <ul>
+            {
+              helpful.map((h) => (
+                <li>
+                  <Icon name={h.icon} size={20} />
+                  <span>{h.text}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <p class="contact__base reveal">
+          <Icon name="map-pin" size={18} />
+          <span>Based in {site.base}, {site.region}. Installing and servicing commercial kitchens across India.</span>
+        </p>
+      </aside>
+
+      <div class="reveal" style="--i:1">
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    background: var(--bg-sunken);
+  }
+
+  .contact__grid {
+    display: grid;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .contact__side {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .methods {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .method {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out);
+  }
+
+  .method:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-1);
+    transform: translateY(-2px);
+  }
+
+  .method--primary {
+    background: var(--ink-900);
+    border-color: var(--ink-900);
+    color: #fff;
+  }
+
+  .method--primary:hover {
+    border-color: var(--ink-900);
+  }
+
+  .method__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--blue-50);
+    color: var(--blue-600);
+  }
+
+  .method--primary .method__icon {
+    background: rgb(37 211 102 / 0.14);
+    color: var(--whatsapp);
+  }
+
+  .method__body {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .method__label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .method--primary .method__label {
+    color: var(--blue-300);
+  }
+
+  .method__value {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .method--primary .method__value {
+    color: #fff;
+  }
+
+  .method__note {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .method--primary .method__note {
+    color: #b7c6d6;
+  }
+
+  .method :global(.method__go) {
+    color: var(--text-faint);
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .method:hover :global(.method__go) {
+    transform: translate(2px, -2px);
+    color: var(--orange-500);
+  }
+
+  .helpful {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .helpful__title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .helpful ul {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .helpful li {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    color: var(--text);
+  }
+
+  .helpful li :global(svg) {
+    flex: none;
+    color: var(--blue-500);
+  }
+
+  .contact__base {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .contact__base :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--orange-600);
+  }
+
+  @media (min-width: 1024px) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      gap: clamp(3rem, 1rem + 4vw, 5.5rem);
+    }
+
+    .contact__side {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>

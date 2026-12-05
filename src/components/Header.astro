@@ -1,0 +1,470 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { nav, site, whatsappLink } from '../data/site';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+
+<header class="hdr" data-hdr data-state="top">
+  <div class="container hdr__inner">
+    <a href="/" class="hdr__logo" aria-label="Freshvent home">
+      <Logo class="hdr__logo-svg" />
+    </a>
+
+    <nav class="hdr__nav" aria-label="Main">
+      <ul>
+        {
+          nav
+            .filter((n) => n.href !== '/')
+            .map((n) => (
+              <li>
+                <a href={n.href} class:list={['hdr__link', isActive(n.href) && 'is-active']} aria-current={isActive(n.href) ? 'page' : undefined}>
+                  {n.label}
+                </a>
+              </li>
+            ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hdr__actions">
+      <a class="hdr__phone" href={`tel:${site.phone}`}>
+        <Icon name="phone" size={16} />
+        <span>{site.phoneDisplay}</span>
+      </a>
+      <Button href="/contact" size="sm" class="hdr__cta">Get a quote</Button>
+      <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="mnav" data-menu-toggle>
+        <span class="hdr__menu-bars" aria-hidden="true"><i></i><i></i></span>
+        <span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav theme-dark blueprint" id="mnav" data-mnav aria-label="Site menu" inert>
+  <div class="container mnav__inner">
+    <nav aria-label="Mobile">
+      <ol class="mnav__list">
+        {
+          nav.map((n, i) => (
+            <li style={`--i:${i}`}>
+              <a href={n.href} class:list={['mnav__link', isActive(n.href) && 'is-active']} aria-current={isActive(n.href) ? 'page' : undefined}>
+                <span class="mnav__num">{String(i + 1).padStart(2, '0')}</span>
+                <span>{n.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="mnav__foot" style={`--i:${nav.length}`}>
+      <Button href={whatsappLink('Hi Freshvent, I would like to discuss a kitchen ventilation project.')} icon="whatsapp" variant="ghost" external block>
+        Chat on WhatsApp
+      </Button>
+      <div class="mnav__contacts">
+        <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+        <a href={`mailto:${site.email}`} set:html={site.emailDisplay} />
+        <span>{site.base} · Serving all of India</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hdr {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: var(--header-h);
+    color: #fff;
+    --logo-accent: var(--orange-500);
+    transition:
+      transform 420ms var(--ease-out),
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out);
+  }
+
+  .hdr::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgb(255 255 255 / 0.08);
+    transition: background-color var(--dur) var(--ease-out);
+  }
+
+  .hdr[data-state='scrolled'] {
+    background: rgb(250 251 252 / 0.97);
+    color: var(--ink-950);
+    box-shadow: 0 10px 30px -18px rgb(10 28 46 / 0.25);
+  }
+
+  .hdr[data-state='scrolled']::after {
+    background: var(--line);
+  }
+
+  .hdr[data-state='scrolled'] .hdr__logo {
+    color: var(--blue-600);
+  }
+
+  .hdr[data-hidden='true'] {
+    transform: translateY(-100%);
+  }
+
+  :global(body.menu-open) .hdr {
+    background: transparent;
+    color: #fff;
+    box-shadow: none;
+    transform: none;
+  }
+
+  :global(body.menu-open) .hdr .hdr__logo {
+    color: #fff;
+  }
+
+  :global(body.menu-open) .hdr::after {
+    background: transparent;
+  }
+
+  .hdr__inner {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 2rem;
+  }
+
+  .hdr__logo {
+    display: block;
+    flex: none;
+    color: #fff;
+    transition: color var(--dur) var(--ease-out);
+  }
+
+  .hdr__logo :global(.hdr__logo-svg) {
+    height: 34px;
+    width: auto;
+  }
+
+  .hdr__nav {
+    display: none;
+    margin-left: auto;
+  }
+
+  .hdr__nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .hdr__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 0.95rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    opacity: 0.82;
+    transition: opacity var(--dur-fast) linear;
+  }
+
+  .hdr__link::after {
+    content: '';
+    position: absolute;
+    left: 0.95rem;
+    right: 0.95rem;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--orange-500);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .hdr__link:hover {
+    opacity: 1;
+  }
+
+  .hdr__link:hover::after {
+    transform: scaleX(0.35);
+  }
+
+  .hdr__link.is-active {
+    opacity: 1;
+  }
+
+  .hdr__link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
+  }
+
+  .hdr__phone {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    opacity: 0.82;
+    transition: opacity var(--dur-fast) linear;
+  }
+
+  .hdr__phone:hover {
+    opacity: 1;
+  }
+
+  .hdr :global(.hdr__cta) {
+    display: none;
+  }
+
+  /* Menu button: the logo's two bars, which cross into an X */
+  .hdr__menu {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-right: -10px;
+    border-radius: 50%;
+  }
+
+  .hdr__menu-bars {
+    position: relative;
+    width: 24px;
+    height: 12px;
+  }
+
+  .hdr__menu-bars i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 420ms var(--ease-out),
+      top 420ms var(--ease-out),
+      background-color var(--dur) linear;
+  }
+
+  .hdr__menu-bars i:first-child {
+    top: 0;
+  }
+
+  .hdr__menu-bars i:last-child {
+    top: calc(100% - 2.5px);
+    width: 70%;
+    left: 30%;
+    background: var(--orange-500);
+  }
+
+  .hdr__menu[aria-expanded='true'] .hdr__menu-bars i:first-child {
+    top: calc(50% - 1.25px);
+    transform: rotate(45deg);
+  }
+
+  .hdr__menu[aria-expanded='true'] .hdr__menu-bars i:last-child {
+    top: calc(50% - 1.25px);
+    left: 0;
+    width: 100%;
+    transform: rotate(-45deg);
+  }
+
+  @media (min-width: 640px) {
+    .hdr :global(.hdr__cta) {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hdr__nav {
+      display: block;
+    }
+
+    .hdr__actions {
+      margin-left: 0.5rem;
+    }
+
+    .hdr__menu {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1240px) {
+    .hdr__phone {
+      display: inline-flex;
+    }
+  }
+
+  /* Mobile menu ------------------------------------------------------- */
+  .mnav {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    padding-top: calc(var(--header-h) + 2rem);
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background: var(--ink-950);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition:
+      clip-path 560ms var(--ease-out),
+      visibility 0s linear 560ms;
+  }
+
+  .mnav[data-open='true'] {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition:
+      clip-path 560ms var(--ease-out),
+      visibility 0s;
+  }
+
+  .mnav__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  .mnav__list {
+    list-style: none;
+  }
+
+  .mnav__list li,
+  .mnav__foot {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+
+  .mnav[data-open='true'] .mnav__list li,
+  .mnav[data-open='true'] .mnav__foot {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(120ms + var(--i) * 50ms);
+  }
+
+  .mnav__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(2rem, 1.4rem + 3vw, 2.75rem);
+    font-weight: 600;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    color: var(--text-strong);
+  }
+
+  .mnav__link.is-active span:last-child {
+    color: var(--orange-500);
+  }
+
+  .mnav__num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    transform: translateY(-0.9em);
+  }
+
+  .mnav__foot {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .mnav__contacts {
+    display: grid;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .mnav__contacts a {
+    color: var(--text-strong);
+  }
+
+  @media (min-width: 1024px) {
+    .mnav {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-mnav]');
+
+  if (hdr) {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      hdr.dataset.state = y > 24 ? 'scrolled' : 'top';
+      const goingDown = y > lastY + 4;
+      const goingUp = y < lastY - 4;
+      if (goingDown && y > 480 && !document.body.classList.contains('menu-open')) hdr.dataset.hidden = 'true';
+      else if (goingUp || y < 480) hdr.dataset.hidden = 'false';
+      lastY = y;
+      ticking = false;
+    };
+    update();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+    // Reveal header when anything inside it receives focus
+    hdr.addEventListener('focusin', () => (hdr.dataset.hidden = 'false'));
+  }
+
+  if (toggle && panel) {
+    const label = toggle.querySelector('.sr-only');
+    const setOpen = (open: boolean) => {
+      panel.dataset.open = String(open);
+      panel.inert = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+      document.body.classList.toggle('menu-open', open);
+      document.body.classList.toggle('is-locked', open);
+      if (open) panel.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    };
+    toggle.addEventListener('click', () => setOpen(panel.dataset.open !== 'true'));
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panel.dataset.open === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>

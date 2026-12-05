@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import HoodPlanner from '../components/HoodPlanner.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Hood planner', href: '/hood-planner' },
+];
+
+const rules = [
+  {
+    n: '01',
+    title: 'Bigger than the line',
+    text: 'Smoke and steam spread as they rise. A wall canopy should overhang the equipment by around 150 mm on the front and each open side. Island canopies are open on all four sides, so they need more.',
+  },
+  {
+    n: '02',
+    title: 'Around 2 m up',
+    text: 'Too high and the hood loses its grip on the rising air; too low and cooks knock their heads. About 2 metres from floor to lower edge suits most kitchens, checked against the actual equipment.',
+  },
+  {
+    n: '03',
+    title: 'Baffle filters',
+    text: 'Stainless steel baffle filters catch grease well, handle high heat and lift out to be washed in a sink. If removing them needs a ladder and a screwdriver, they won’t get cleaned often enough.',
+  },
+];
+---
+
+<Base
+  title="Exhaust Hood Size Planner for Commercial Kitchens | Freshvent"
+  description="Enter your cooking line and get an indicative canopy size, overhang, mounting height and baffle filter count, drawn as a plan view. Free tool from Freshvent."
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    kicker="Hood planner"
+    title="Size your exhaust canopy <em>in thirty seconds.</em>"
+    lede="Enter your cooking line and see a starting canopy size, drawn to proportion. Send it to us and we will check it against your actual equipment and duct route."
+    crumbs={crumbs}
+    compact
+  />
+
+  <section class="section section--sunken planner-page">
+    <div class="container">
+      <div class="reveal">
+        <HoodPlanner id="planner" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rules-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.25rem">
+          <p class="kicker reveal">How it works</p>
+          <h2 id="rules-title" class="reveal" style="--i:1">The three rules behind the numbers.</h2>
+        </div>
+        <div class="stack reveal" style="--i:2;--stack:1.5rem">
+          <p>The planner applies the same rules of thumb we use on site. Real projects are always confirmed by survey.</p>
+          <a class="link" href="/blog/choosing-commercial-kitchen-exhaust-hood">
+            Read: How to choose the right exhaust hood <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+      <ol class="rules">
+        {
+          rules.map((r, i) => (
+            <li class="rule reveal" style={`--i:${i}`}>
+              <span class="rule__n">{r.n}</span>
+              <h3 class="rule__title">{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand title="Want us to size it properly?" text="Send the planner output with your layout and equipment list. We will check airflow, filters, fan and duct route together, because that is how a hood actually performs." />
+</Base>
+
+<style>
+  .planner-page {
+    padding-top: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .rules {
+    list-style: none;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .rule {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink-900);
+  }
+
+  .rule__n {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--orange-600);
+  }
+
+  .rule__title {
+    font-size: var(--fs-h3);
+  }
+
+  .rule p {
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 900px) {
+    .rules {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+</style>

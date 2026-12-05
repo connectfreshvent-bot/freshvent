@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import ServicesExplorer from '../components/home/ServicesExplorer.astro';
+import Process from '../components/Process.astro';
+import CaseStudies from '../components/CaseStudies.astro';
+import HoodPlanner from '../components/HoodPlanner.astro';
+import PostCard from '../components/PostCard.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import { faqs, site, whatsappLink } from '../data/site';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<Base
+  title="Commercial Kitchen Ventilation Across India | Freshvent"
+  description="Exhaust hood installation, duct fabrication, mechanical and electrical works, testing and commissioning for commercial kitchens across India. One contractor, from first duct to final check."
+  jsonLd={faqLd}
+>
+  <Hero />
+
+  <!-- Services -------------------------------------------------------- -->
+  <section class="section" aria-labelledby="services-title" id="services">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.25rem">
+          <p class="kicker reveal"><b>01</b> What we do</p>
+          <h2 id="services-title" class="reveal" style="--i:1">Five disciplines. One accountable team.</h2>
+        </div>
+        <p class="reveal" style="--i:2">
+          Complete commercial kitchen ventilation, from installation through to commissioning. Every service can be
+          delivered on its own or as part of a complete system.
+        </p>
+      </div>
+      <ServicesExplorer />
+    </div>
+  </section>
+
+  <!-- Process --------------------------------------------------------- -->
+  <Process />
+
+  <!-- Work ------------------------------------------------------------ -->
+  <section class="section" aria-labelledby="work-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.25rem">
+          <p class="kicker reveal"><b>02</b> Selected work</p>
+          <h2 id="work-title" class="reveal" style="--i:1">Installed, tested and handed over.</h2>
+        </div>
+        <div class="stack reveal" style="--i:2;--stack:1.5rem">
+          <p>
+            A few recent projects where our team took the kitchen from bare ceiling to a tested, working exhaust system.
+          </p>
+          <a class="link" href="/projects">See the full project gallery <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <CaseStudies />
+    </div>
+  </section>
+
+  <!-- Planner --------------------------------------------------------- -->
+  <section class="section section--sunken" aria-labelledby="planner-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.25rem">
+          <p class="kicker reveal"><b>03</b> Hood planner</p>
+          <h2 id="planner-title" class="reveal" style="--i:1">Size your canopy in thirty seconds.</h2>
+        </div>
+        <p class="reveal" style="--i:2">
+          Smoke spreads as it rises, so the hood must be bigger than the cooking line. Enter yours and see a starting size,
+          drawn to proportion, then send it to us for a proper look.
+        </p>
+      </div>
+      <div class="reveal">
+        <HoodPlanner id="home-planner" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog ------------------------------------------------------------ -->
+  <section class="section" aria-labelledby="blog-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.25rem">
+          <p class="kicker reveal"><b>04</b> Field notes</p>
+          <h2 id="blog-title" class="reveal" style="--i:1">Practical advice from the team that installs it.</h2>
+        </div>
+        <div class="stack reveal" style="--i:2;--stack:1.5rem">
+          <p>Hoods, ventilation and maintenance, written from what we see on site every week.</p>
+          <a class="link" href="/blog">All articles <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <div class="posts">
+        {posts.slice(0, 3).map((p, i) => <PostCard post={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ ------------------------------------------------------------- -->
+  <section class="section section--flush-top" aria-labelledby="faq-title">
+    <div class="container">
+     <div class="faq-wrap">
+      <div class="faq-wrap__head">
+        <p class="kicker reveal"><b>05</b> Questions</p>
+        <h2 id="faq-title" class="h2 reveal" style="--i:1">Good to know before you call.</h2>
+        <p class="lede reveal" style="--i:2">Can’t see your question? Ask us directly on WhatsApp or give us a call.</p>
+        <div class="btn-row reveal" style="--i:3">
+          <Button href={whatsappLink('Hi Freshvent, I have a question about my kitchen ventilation.')} variant="ink" icon="whatsapp" external>
+            Ask on WhatsApp
+          </Button>
+          <Button href={`tel:${site.phone}`} variant="ghost" icon="phone">Call us</Button>
+        </div>
+      </div>
+      <Faq />
+     </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .posts {
+    display: grid;
+    gap: 3.5rem 2rem;
+  }
+
+  @media (min-width: 760px) {
+    .posts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .posts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .faq-wrap {
+    display: grid;
+    gap: 3rem;
+    padding-top: var(--section-y);
+    border-top: 1px solid var(--line);
+  }
+
+  .faq-wrap__head {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .faq-wrap__head .btn-row {
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 1024px) {
+    .faq-wrap {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(3rem, 1rem + 5vw, 7rem);
+    }
+
+    .faq-wrap__head {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>

@@ -1,0 +1,204 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, services, site, whatsappLink } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr theme-dark">
+  <div class="container">
+    <div class="ftr__grid">
+      <div class="ftr__brand">
+        <a href="/" class="ftr__logo" aria-label="Freshvent home"><Logo /></a>
+        <p class="ftr__summary">{site.summary}</p>
+        <p class="kicker">{site.tagline}</p>
+      </div>
+
+      <nav class="ftr__col" aria-label="Pages">
+        <h2 class="ftr__h">Company</h2>
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/hood-planner">Hood planner</a></li>
+        </ul>
+      </nav>
+
+      <nav class="ftr__col" aria-label="Services">
+        <h2 class="ftr__h">Services</h2>
+        <ul>
+          {services.map((s) => <li><a href={`/services#${s.id}`}>{s.short}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <h2 class="ftr__h">Contact</h2>
+        <ul class="ftr__contact">
+          <li>
+            <a href={`tel:${site.phone}`}><Icon name="phone" size={18} /><span>{site.phoneDisplay}</span></a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`}><Icon name="mail" size={18} /><span set:html={site.emailDisplay} /></a>
+          </li>
+          <li>
+            <a href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /><span>WhatsApp us</span></a>
+          </li>
+          <li>
+            <span class="ftr__static"><Icon name="map-pin" size={18} /><span>{site.base}, {site.region}<br />Pan-India service</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr__base">
+      <p>&copy; {year} Freshvent. All rights reserved.</p>
+      <button class="ftr__top" type="button" data-to-top>
+        Back to top <Icon name="arrow-up" size={16} />
+      </button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    position: relative;
+    background: var(--ink-1000);
+    padding-top: clamp(4rem, 3rem + 4vw, 6.5rem);
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    font-size: var(--fs-sm);
+  }
+
+  .ftr__grid {
+    display: grid;
+    gap: 3rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .ftr__brand {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    max-width: 380px;
+  }
+
+  .ftr__logo {
+    color: #fff;
+    width: fit-content;
+  }
+
+  .ftr__logo :global(svg) {
+    height: 38px;
+    width: auto;
+  }
+
+  .ftr__summary {
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .ftr__h {
+    margin-bottom: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .ftr__col ul {
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .ftr__col a {
+    color: var(--text);
+    transition: color var(--dur-fast) linear;
+  }
+
+  .ftr__col a:hover {
+    color: #fff;
+  }
+
+  .ftr__contact {
+    grid-column: 1 / -1;
+  }
+
+  .ftr__contact a,
+  .ftr__static {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .ftr__contact :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--blue-300);
+  }
+
+  .ftr__static {
+    color: var(--text-muted);
+  }
+
+  .ftr__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .ftr__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    transition: color var(--dur-fast) linear;
+  }
+
+  .ftr__top:hover {
+    color: #fff;
+  }
+
+  @media (min-width: 720px) {
+    .ftr__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ftr__contact {
+      grid-column: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ftr__grid {
+      grid-template-columns: 1.4fr 0.8fr 1fr 1.2fr;
+    }
+
+    .ftr__brand {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<script>
+  document.querySelector('[data-to-top]')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    document.querySelector<HTMLElement>('.hdr__logo')?.focus({ preventScroll: true });
+  });
+</script>

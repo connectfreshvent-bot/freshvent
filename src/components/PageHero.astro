@@ -1,0 +1,122 @@
+---
+import AirflowLines from './AirflowLines.astro';
+
+interface Crumb {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+  crumbs?: Crumb[];
+  compact?: boolean;
+}
+
+const { kicker, title, lede, crumbs = [], compact = false } = Astro.props;
+---
+
+<section class:list={['phero theme-dark blueprint', compact && 'phero--compact']}>
+  <div class="container phero__inner">
+    <div class="phero__ducts" aria-hidden="true">
+      <AirflowLines lines={5} gap={13} bendX={960} startY={-84} drop={330} accentLine={3} />
+    </div>
+    {
+      crumbs.length > 0 && (
+        <nav class="phero__crumbs reveal" aria-label="Breadcrumb">
+          <ol>
+            {crumbs.map((c, i) => (
+              <li>
+                {i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <p class="kicker reveal" style="--i:1">{kicker}</p>
+    <h1 class="h1 phero__title reveal" style="--i:2" set:html={title} />
+    {lede && <p class="lede phero__lede reveal" style="--i:3">{lede}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .phero {
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--header-h) + clamp(3.5rem, 2rem + 5vw, 7rem));
+    padding-bottom: clamp(4rem, 2.5rem + 5vw, 7.5rem);
+    background:
+      radial-gradient(60% 80% at 90% 10%, rgb(30 84 130 / 0.3), transparent 70%),
+      var(--ink-950);
+  }
+
+  .phero--compact {
+    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .phero__inner {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  /* Runs sit between the header and the breadcrumbs, then drop to the right of the title */
+  .phero__ducts {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    z-index: -1;
+  }
+
+  @media (min-width: 760px) {
+    .phero__ducts {
+      display: block;
+    }
+  }
+
+  .phero__crumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+
+  .phero__crumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    color: var(--line-strong);
+  }
+
+  .phero__crumbs a:hover {
+    color: #fff;
+  }
+
+  .phero__crumbs [aria-current] {
+    color: var(--text-muted);
+  }
+
+  .phero__title {
+    max-width: 18ch;
+  }
+
+  .phero__title :global(em) {
+    font-style: normal;
+    color: var(--blue-300);
+  }
+
+  .phero__lede {
+    max-width: 58ch;
+    color: var(--text);
+  }
+</style>

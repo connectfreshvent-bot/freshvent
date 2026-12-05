@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Gallery from '../components/Gallery.astro';
+import CaseStudies from '../components/CaseStudies.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { gallery } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Projects', href: '/projects' },
+];
+---
+
+<Base
+  title="Commercial Kitchen Exhaust Projects Gallery | Freshvent"
+  description="Exhaust hood and ventilation installations in commercial kitchens, restaurant halls and live counters, installed, tested and handed over by Freshvent."
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    kicker="Our work"
+    title="Commercial kitchen exhaust <em>installations.</em>"
+    lede="A look at exhaust hood and ventilation installations in commercial kitchens. Tap any photo to view it larger."
+    crumbs={crumbs}
+  />
+
+  <section class="section" aria-label="Project gallery">
+    <div class="container">
+      <Gallery photos={gallery} filters />
+    </div>
+  </section>
+
+  <section class="section section--sunken" aria-labelledby="stories-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack" style="--stack:1.25rem">
+          <p class="kicker reveal">Success stories</p>
+          <h2 id="stories-title" class="reveal" style="--i:1">Installations completed and handed over.</h2>
+        </div>
+        <p class="reveal" style="--i:2">
+          A few recent projects where our team took the kitchen from bare ceiling to a tested, working exhaust system.
+        </p>
+      </div>
+      <CaseStudies />
+    </div>
+  </section>
+
+  <CtaBand
+    title="Need something similar for your kitchen?"
+    text="Send us your layout and equipment list, or a few photos of the site, and we will get back to you with the next steps."
+  />
+</Base>

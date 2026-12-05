@@ -1,0 +1,360 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { services } from '../../data/site';
+---
+
+<div class="svx" data-svx>
+  <div class="svx__list" role="tablist" aria-label="Freshvent services" aria-orientation="vertical">
+    {
+      services.map((s, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`svx-tab-${i}`}
+          aria-controls={`svx-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="svx__tab"
+        >
+          <span class="svx__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="svx__name">{s.title}</span>
+          <Icon name="arrow-right" size={22} class="svx__arrow" />
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="svx__panels">
+    {
+      services.map((s, i) => (
+        <article
+          class:list={['svx__panel', i === 0 && 'is-active']}
+          id={`svx-panel-${i}`}
+          role="tabpanel"
+          aria-labelledby={`svx-tab-${i}`}
+        >
+          <div class="svx__media chamfer">
+            <Picture
+              src={s.photo.src}
+              alt={s.photo.alt}
+              formats={['avif', 'webp']}
+              widths={[480, 720, 960]}
+              sizes="(min-width: 1024px) 520px, 100vw"
+            />
+            <span class="svx__badge">
+              <Icon name={s.icon} size={22} />
+            </span>
+          </div>
+          <div class="svx__body">
+            <p class="svx__kicker">Service {String(i + 1).padStart(2, '0')}</p>
+            <h3 class="svx__title">{s.title}</h3>
+            <p class="svx__summary">{s.summary}</p>
+            <ul class="svx__bullets">
+              {s.bullets.map((b) => (
+                <li>
+                  <Icon name="check" size={18} />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <a class="link" href={`/services#${s.id}`}>
+              Explore this service <Icon name="arrow-right" />
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .svx {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .svx__list {
+    display: none;
+  }
+
+  .svx__panels {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .svx__panel {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .svx__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--steel-100);
+  }
+
+  .svx__media :global(picture),
+  .svx__media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .svx__media :global(img) {
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .svx__badge {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--steel-0);
+    color: var(--blue-600);
+    box-shadow: var(--shadow-1);
+  }
+
+  .svx__body {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .svx__kicker {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--orange-600);
+  }
+
+  .svx__title {
+    font-size: var(--fs-h3);
+    line-height: 1.15;
+  }
+
+  .svx__summary {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+  }
+
+  .svx__bullets {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .svx__bullets li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: var(--fs-sm);
+  }
+
+  .svx__bullets :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--blue-500);
+  }
+
+  /* Desktop: tabbed explorer ------------------------------------------ */
+  @media (min-width: 1024px) {
+    .svx {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: clamp(3rem, 1rem + 4vw, 6rem);
+      align-items: start;
+    }
+
+    .svx__list {
+      display: block;
+      border-top: 1px solid var(--line);
+    }
+
+    .svx__tab {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3rem 1fr auto;
+      align-items: center;
+      width: 100%;
+      padding: 1.65rem 0;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      color: var(--text-faint);
+      transition: color var(--dur) var(--ease-out);
+    }
+
+    .svx__tab::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 100%;
+      background: var(--orange-500);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 600ms var(--ease-out);
+    }
+
+    .svx__num {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+    }
+
+    .svx__name {
+      font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.75rem);
+      font-weight: 600;
+      font-stretch: var(--stretch-heading);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .svx__tab :global(.svx__arrow) {
+      opacity: 0;
+      transform: translateX(-10px);
+      transition:
+        opacity var(--dur) var(--ease-out),
+        transform var(--dur) var(--ease-out);
+    }
+
+    .svx__tab:hover {
+      color: var(--text-muted);
+    }
+
+    .svx__tab[aria-selected='true'] {
+      color: var(--text-strong);
+    }
+
+    .svx__tab[aria-selected='true']::before {
+      transform: scaleX(1);
+    }
+
+    .svx__tab[aria-selected='true'] .svx__num {
+      color: var(--orange-600);
+    }
+
+    .svx__tab[aria-selected='true'] :global(.svx__arrow) {
+      opacity: 1;
+      transform: none;
+      color: var(--orange-600);
+    }
+
+    .svx__panels {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      display: grid;
+      gap: 0;
+    }
+
+    .svx__panel {
+      grid-area: 1 / 1;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 450ms var(--ease-out),
+        visibility 0s linear 450ms;
+    }
+
+    .svx__panel.is-active {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 450ms var(--ease-out),
+        visibility 0s;
+    }
+
+    .svx__panel .svx__media :global(img) {
+      transform: scale(1.06);
+    }
+
+    .svx__panel.is-active .svx__media :global(img) {
+      transform: scale(1);
+    }
+
+    .svx__panel .svx__body > * {
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 450ms var(--ease-out),
+        transform 450ms var(--ease-out);
+    }
+
+    .svx__panel.is-active .svx__body > * {
+      opacity: 1;
+      transform: none;
+    }
+
+    .svx__panel.is-active .svx__body > :nth-child(2) {
+      transition-delay: 40ms;
+    }
+    .svx__panel.is-active .svx__body > :nth-child(3) {
+      transition-delay: 80ms;
+    }
+    .svx__panel.is-active .svx__body > :nth-child(4) {
+      transition-delay: 120ms;
+    }
+    .svx__panel.is-active .svx__body > :nth-child(5) {
+      transition-delay: 160ms;
+    }
+
+    .svx__panel .svx__title {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-svx]');
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const desktop = matchMedia('(min-width: 1024px)');
+    let current = 0;
+
+    const select = (i: number, focus = false) => {
+      current = i;
+      tabs.forEach((t, j) => {
+        const on = j === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p, j) => {
+        const on = j === i;
+        p.classList.toggle('is-active', on);
+        p.inert = desktop.matches ? !on : false;
+      });
+      if (focus) tabs[i].focus();
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('mouseenter', () => desktop.matches && select(i));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select((i + 1) % n, true); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select((i - 1 + n) % n, true); }
+        if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+        if (e.key === 'End') { e.preventDefault(); select(n - 1, true); }
+      });
+    });
+
+    const sync = () => {
+      // On small screens every panel is a visible card; tab semantics only apply on desktop.
+      panels.forEach((p, j) => {
+        p.inert = desktop.matches ? j !== current : false;
+        if (desktop.matches) p.setAttribute('role', 'tabpanel');
+        else p.removeAttribute('role');
+      });
+    };
+    desktop.addEventListener('change', sync);
+    sync();
+  }
+</script>

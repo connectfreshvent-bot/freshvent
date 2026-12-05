@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [featured, ...rest] = posts;
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Blog', href: '/blog' },
+];
+
+const blogLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'The Freshvent Blog',
+  url: 'https://freshvent.in/blog',
+  publisher: { '@id': 'https://freshvent.in/#business' },
+  blogPost: posts.map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    url: `https://freshvent.in/blog/${p.id}`,
+    datePublished: p.data.date.toISOString(),
+  })),
+};
+---
+
+<Base
+  title="Commercial Kitchen Ventilation Blog | Freshvent"
+  description="Practical advice on commercial kitchen exhaust hoods, ventilation planning and maintenance, from the team that installs them."
+  breadcrumbs={crumbs}
+  jsonLd={blogLd}
+>
+  <PageHero
+    kicker="Field notes"
+    title="The Freshvent <em>blog.</em>"
+    lede="Practical advice on hoods, ventilation and maintenance, from the team that installs them."
+    crumbs={crumbs}
+    compact
+  />
+
+  <section class="section">
+    <div class="container">
+      {featured && <PostCard post={featured} featured />}
+      {
+        rest.length > 0 && (
+          <>
+            <hr class="hairline blog-rule" />
+            <div class="blog-grid">
+              {rest.map((p, i) => (
+                <PostCard post={p} index={i} />
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaBand title="Have a question about your kitchen?" text="Ask us on WhatsApp or send a project brief. We will tell you honestly what your kitchen needs." />
+</Base>
+
+<style>
+  .blog-rule {
+    margin-block: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .blog-grid {
+    display: grid;
+    gap: 3.5rem 2rem;
+  }
+
+  @media (min-width: 760px) {
+    .blog-grid {
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,163 @@
+---
+import { Picture } from 'astro:assets';
+import { caseStudies } from '../data/site';
+---
+
+<div class="cases">
+  {
+    caseStudies.map((c, i) => (
+      <article class:list={['case', i % 2 === 1 && 'case--flip']}>
+        <div class="case__media chamfer reveal">
+          <Picture
+            src={c.photo.src}
+            alt={c.photo.alt}
+            formats={['avif', 'webp']}
+            widths={[560, 800, 1100]}
+            sizes="(min-width: 1024px) 640px, 100vw"
+          />
+          <span class="case__index">{String(i + 1).padStart(2, '0')} / {String(caseStudies.length).padStart(2, '0')}</span>
+        </div>
+        <div class="case__body">
+          <p class="case__status reveal">
+            <span class="case__dot" /> Installation completed
+          </p>
+          <h3 class="case__title reveal" style="--i:1">{c.title}</h3>
+          <ul class="case__tags reveal" style="--i:2" aria-label="Scope">
+            {c.tags.map((t) => <li class="tag">{t}</li>)}
+          </ul>
+          <p class="case__brief reveal" style="--i:3">{c.brief}</p>
+          <div class="case__result reveal" style="--i:4">
+            <span class="case__result-label">Result</span>
+            <p>{c.result}</p>
+          </div>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .cases {
+    display: grid;
+    gap: clamp(4.5rem, 3rem + 5vw, 8rem);
+  }
+
+  .case {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .case__media {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--steel-100);
+  }
+
+  .case__media :global(picture),
+  .case__media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .case__media :global(img) {
+    object-fit: cover;
+    transition: transform 1.4s var(--ease-out);
+  }
+
+  .case:hover .case__media :global(img) {
+    transform: scale(1.03);
+  }
+
+  .case__index {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--r-xs);
+    background: rgb(6 19 34 / 0.78);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
+
+  .case__body {
+    display: grid;
+    gap: 1.15rem;
+    align-content: center;
+  }
+
+  .case__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .case__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22a06b;
+    box-shadow: 0 0 0 4px rgb(34 160 107 / 0.16);
+  }
+
+  .case__title {
+    font-size: var(--fs-h2);
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem);
+    letter-spacing: -0.032em;
+  }
+
+  .case__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .case__brief {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    max-width: 58ch;
+  }
+
+  .case__result {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 1.25rem 1.4rem;
+    border-left: 3px solid var(--orange-500);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+
+  .case__result-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--orange-600);
+  }
+
+  .case__result p {
+    color: var(--text-strong);
+    font-weight: 500;
+  }
+
+  @media (min-width: 1024px) {
+    .case {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: clamp(3rem, 1rem + 5vw, 7rem);
+    }
+
+    .case--flip .case__media {
+      order: 2;
+    }
+  }
+</style>

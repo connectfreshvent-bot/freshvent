@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import AirflowLines from '../components/AirflowLines.astro';
+import Button from '../components/Button.astro';
+import { nav } from '../data/site';
+---
+
+<Base title="Page not found | Freshvent" description="This page doesn't exist. Head back to Freshvent's homepage." noindex>
+  <section class="nf theme-dark blueprint">
+    <div class="container nf__inner">
+      <div class="nf__ducts" aria-hidden="true">
+        <AirflowLines lines={5} gap={14} bendX={900} startY={-130} drop={270} accentLine={2} />
+      </div>
+      <p class="kicker">Error 404</p>
+      <h1 class="display nf__title">This duct leads <span>nowhere.</span></h1>
+      <p class="lede">The page you’re looking for has moved or never existed. Here’s where the air flows instead:</p>
+      <div class="btn-row">
+        <Button href="/">Back to home</Button>
+        <Button href="/contact" variant="ghost" icon="none">Contact us</Button>
+      </div>
+      <ul class="nf__links">
+        {nav.filter((n) => n.href !== '/').map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    overflow: hidden;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: calc(var(--header-h) + 4rem) 5rem;
+    background:
+      radial-gradient(60% 60% at 80% 20%, rgb(30 84 130 / 0.3), transparent 70%),
+      var(--ink-950);
+  }
+
+  .nf__inner {
+    position: relative;
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+
+  .nf__ducts {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    z-index: -1;
+  }
+
+  .nf__title span {
+    display: block;
+    color: var(--blue-300);
+  }
+
+  .nf .lede {
+    max-width: 46ch;
+  }
+
+  .nf__links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nf__links a {
+    color: var(--text-muted);
+  }
+
+  .nf__links a:hover {
+    color: #fff;
+  }
+</style>

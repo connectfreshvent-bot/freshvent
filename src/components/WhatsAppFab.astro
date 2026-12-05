@@ -1,0 +1,108 @@
+---
+import Icon from './Icon.astro';
+import { whatsappLink } from '../data/site';
+---
+
+<a
+  class="fab"
+  href={whatsappLink('Hi Freshvent, I would like to discuss a kitchen ventilation project.')}
+  target="_blank"
+  rel="noopener"
+  aria-label="Chat with Freshvent on WhatsApp"
+  data-fab
+>
+  <span class="fab__icon"><Icon name="whatsapp" size={26} /></span>
+  <span class="fab__label">Chat on WhatsApp</span>
+</a>
+
+<style>
+  .fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 0 0 0;
+    border-radius: var(--r-pill);
+    background: var(--ink-900);
+    color: #fff;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08) inset,
+      0 18px 40px -14px rgb(4 13 24 / 0.6);
+    transform: translateY(140%);
+    transition:
+      transform 520ms var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+
+  .fab[data-show='true'] {
+    transform: none;
+  }
+
+  .fab:hover {
+    background: var(--ink-800);
+  }
+
+  .fab__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: var(--whatsapp);
+  }
+
+  .fab__label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition:
+      max-width 420ms var(--ease-out),
+      padding 420ms var(--ease-out);
+  }
+
+  .fab:hover .fab__label,
+  .fab:focus-visible .fab__label {
+    max-width: 200px;
+    padding-right: 1.35rem;
+  }
+
+  :global(body.menu-open) .fab {
+    transform: translateY(140%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fab__icon::after {
+      content: '';
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgb(37 211 102 / 0.45);
+      animation: fab-ping 3.2s var(--ease-out) 2s infinite;
+    }
+  }
+
+  @keyframes fab-ping {
+    0% {
+      box-shadow: 0 0 0 0 rgb(37 211 102 / 0.4);
+    }
+    60%,
+    100% {
+      box-shadow: 0 0 0 14px rgb(37 211 102 / 0);
+    }
+  }
+</style>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('[data-fab]');
+  if (fab) {
+    const onScroll = () => (fab.dataset.show = String(window.scrollY > 520));
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

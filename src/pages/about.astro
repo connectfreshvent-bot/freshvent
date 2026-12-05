@@ -1,0 +1,423 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Process from '../components/Process.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { photos, principles, site } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
+];
+
+const kitchens = [
+  'New restaurant fit-outs',
+  'Live-counter and open kitchens',
+  'High-volume production kitchens',
+  'Cloud kitchens',
+  'Kitchens in malls and commercial buildings',
+  'Upgrades to existing kitchens',
+];
+---
+
+<Base
+  title="About Freshvent | Commercial Kitchen Ventilation Specialists"
+  description="Freshvent is a commercial kitchen ventilation specialist serving clients across India, bringing mechanical and electrical expertise together from fabrication to commissioning."
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    kicker="About Freshvent"
+    title="Commercial kitchen ventilation <em>specialists.</em>"
+    lede="Engineering precision, safe installation and dependable performance for commercial kitchens."
+    crumbs={crumbs}
+  />
+
+  <!-- Story ----------------------------------------------------------- -->
+  <section class="section" aria-labelledby="story-title">
+    <div class="container story">
+      <div class="story__copy">
+        <p class="kicker reveal">Our story</p>
+        <h2 id="story-title" class="h2 reveal" style="--i:1">Built on quality and expertise.</h2>
+        <div class="story__text stack reveal" style="--i:2">
+          <p class="lede">
+            Freshvent is a commercial kitchen ventilation specialist serving clients across India. We focus on engineering
+            precision, safe installation, dependable performance and customer satisfaction.
+          </p>
+          <p>
+            Our approach brings mechanical and electrical expertise together, so one contractor can take your exhaust system
+            from fabrication through installation to commissioning.
+          </p>
+          <p>
+            Whether you are fitting out a new restaurant kitchen or upgrading an existing one, we work to deliver systems that
+            capture heat and fumes effectively and keep running reliably. Explore our{' '}
+            <a class="link" href="/services">ventilation services</a>{' '}or see the{' '}
+            <a class="link" href="/projects">project gallery</a>.
+          </p>
+        </div>
+        <dl class="story__facts reveal" style="--i:3">
+          <div>
+            <dt>Based in</dt>
+            <dd>{site.base}, {site.region}</dd>
+          </div>
+          <div>
+            <dt>Service area</dt>
+            <dd>Pan-India</dd>
+          </div>
+          <div>
+            <dt>Disciplines</dt>
+            <dd>Mechanical + electrical</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="story__media">
+        <div class="story__img story__img--a chamfer reveal">
+          <Picture
+            src={photos.gasRange.src}
+            alt={photos.gasRange.alt}
+            formats={['avif', 'webp']}
+            widths={[420, 640, 896]}
+            sizes="(min-width: 1024px) 380px, 70vw"
+          />
+        </div>
+        <div class="story__img story__img--b chamfer--bl reveal" style="--i:2">
+          <Picture
+            src={photos.decorativeCanopy.src}
+            alt={photos.decorativeCanopy.alt}
+            formats={['avif', 'webp']}
+            widths={[420, 640, 900]}
+            sizes="(min-width: 1024px) 400px, 70vw"
+          />
+        </div>
+        <p class="story__tag reveal" style="--i:3" aria-hidden="true">
+          <span>Back of house</span>
+          <span>to live counter</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles ------------------------------------------------------ -->
+  <section class="section section--sunken" aria-labelledby="why-title">
+    <div class="container">
+      <div class="principles">
+        <div class="principles__intro">
+          <p class="kicker reveal">Why Freshvent</p>
+          <h2 id="why-title" class="h2 reveal" style="--i:1">The right partner for your kitchen.</h2>
+          <p class="lede reveal" style="--i:2">
+            We combine mechanical and electrical expertise to deliver commercial kitchen ventilation systems, handling each
+            stage under one roof.
+          </p>
+        </div>
+        {
+          principles.map((p, i) => (
+            <article class="principle reveal" style={`--i:${i % 3}`}>
+              <div class="principle__top">
+                <span class="principle__icon">
+                  <Icon name={p.icon} size={24} />
+                </span>
+                <span class="principle__n">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <h3 class="principle__title">{p.title}</h3>
+              <p class="principle__text">{p.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Process />
+
+  <!-- Where we work --------------------------------------------------- -->
+  <section class="section" aria-labelledby="where-title">
+    <div class="container where">
+      <div class="stack" style="--stack:1.25rem">
+        <p class="kicker reveal">Where we work</p>
+        <h2 id="where-title" class="h2 reveal" style="--i:1">Based in {site.base}. Installing across India.</h2>
+        <p class="lede reveal" style="--i:2">
+          From back-of-house production lines to live counters guests can watch, we fit the ventilation around the way your
+          kitchen actually cooks.
+        </p>
+      </div>
+      <ul class="where__list">
+        {
+          kitchens.map((k, i) => (
+            <li class="reveal" style={`--i:${i % 3}`}>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              {k}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  /* Story ------------------------------------------------------------- */
+  .story {
+    display: grid;
+    gap: 4rem;
+  }
+
+  .story__copy {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+
+  .story__text {
+    --stack: 1.1rem;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+
+  .story__text .lede {
+    color: var(--text);
+  }
+
+  .story__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 1rem 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .story__facts div {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.1rem 1rem 0 0;
+  }
+
+  .story__facts div + div {
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .story__facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .story__facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-strong);
+    line-height: 1.35;
+  }
+
+  .story__media {
+    position: relative;
+    min-height: 520px;
+  }
+
+  .story__img {
+    position: absolute;
+    overflow: hidden;
+    background: var(--steel-100);
+    box-shadow: var(--shadow-2);
+  }
+
+  .story__img :global(picture),
+  .story__img :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .story__img :global(img) {
+    object-fit: cover;
+  }
+
+  .story__img--a {
+    top: 0;
+    left: 0;
+    width: 62%;
+    aspect-ratio: 896 / 1100;
+  }
+
+  .story__img--b {
+    right: 0;
+    bottom: 0;
+    width: 58%;
+    aspect-ratio: 4 / 3;
+    border: 6px solid var(--bg);
+  }
+
+  .story__tag {
+    position: absolute;
+    right: 0;
+    top: 1.5rem;
+    display: grid;
+    gap: 0.1rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .story__tag span:first-child {
+    color: var(--orange-600);
+  }
+
+  @media (min-width: 1024px) {
+    .story {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(3rem, 1rem + 5vw, 7rem);
+      align-items: center;
+    }
+
+    .story__media {
+      min-height: 620px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .story__media {
+      min-height: 420px;
+    }
+
+    .story__facts {
+      grid-template-columns: 1fr;
+    }
+
+    .story__facts div + div {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  /* Principles ------------------------------------------------------- */
+  .principles {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .principles__intro {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    padding: 0 0 2rem;
+  }
+
+  .principle {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out);
+  }
+
+  .principle:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-1);
+  }
+
+  .principle__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+  }
+
+  .principle__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--blue-50);
+    color: var(--blue-600);
+  }
+
+  .principle__n {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+
+  .principle__title {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .principle__text {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  @media (min-width: 720px) {
+    .principles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .principles__intro {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .principles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .principles__intro {
+      grid-column: auto;
+      padding: 0 2rem 0 0;
+    }
+  }
+
+  /* Where ------------------------------------------------------------- */
+  .where {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .where__list {
+    list-style: none;
+    border-top: 1px solid var(--line);
+    align-self: end;
+  }
+
+  .where__list li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.1875rem;
+    font-weight: 560;
+    letter-spacing: -0.012em;
+    color: var(--text-strong);
+  }
+
+  .where__list .mono {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--orange-600);
+  }
+
+  @media (min-width: 1024px) {
+    .where {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(3rem, 1rem + 5vw, 7rem);
+    }
+  }
+</style>

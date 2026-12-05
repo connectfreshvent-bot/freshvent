@@ -1,0 +1,593 @@
+---
+/**
+ * Hood planner: indicative canopy sizing from the cooking line, drawn live as a plan view.
+ * Rules come from Freshvent's own guidance: ~150 mm overhang on the front and open sides of a wall canopy,
+ * a larger overhang for island canopies, ~2 m mounting height, stainless steel baffle filters.
+ */
+import Icon from './Icon.astro';
+import { whatsappLink } from '../data/site';
+
+interface Props {
+  id?: string;
+}
+const { id = 'planner' } = Astro.props;
+---
+
+<div class="hp" data-hp id={id}>
+  <form class="hp__controls" data-hp-form onsubmit="return false">
+    <fieldset class="hp__field">
+      <legend class="hp__label">Canopy type</legend>
+      <div class="seg">
+        <label>
+          <input type="radio" name="layout" value="wall" checked />
+          <span>Wall canopy</span>
+        </label>
+        <label>
+          <input type="radio" name="layout" value="island" />
+          <span>Island canopy</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="hp__field">
+      <div class="hp__row">
+        <label class="hp__label" for={`${id}-len`}>Cooking line length</label>
+        <output class="hp__val" for={`${id}-len`} data-val="length">3.0 m</output>
+      </div>
+      <input class="range" type="range" id={`${id}-len`} name="length" min="1" max="12" step="0.1" value="3" />
+      <div class="hp__scale" aria-hidden="true"><span>1 m</span><span>12 m</span></div>
+    </div>
+
+    <div class="hp__field">
+      <div class="hp__row">
+        <label class="hp__label" for={`${id}-dep`}>Cooking line depth</label>
+        <output class="hp__val" for={`${id}-dep`} data-val="depth">0.90 m</output>
+      </div>
+      <input class="range" type="range" id={`${id}-dep`} name="depth" min="0.6" max="1.6" step="0.05" value="0.9" />
+      <div class="hp__scale" aria-hidden="true"><span>0.6 m</span><span>1.6 m</span></div>
+    </div>
+
+    <fieldset class="hp__field">
+      <legend class="hp__label">What’s cooking under it</legend>
+      <div class="choice">
+        <label>
+          <input type="radio" name="duty" value="light" />
+          <span>
+            <strong>Steam &amp; boil</strong>
+            <small>Steamers, braising pans, stock pots</small>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="duty" value="medium" checked />
+          <span>
+            <strong>Ranges &amp; tawas</strong>
+            <small>Gas ranges, dosa tawas, griddles</small>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="duty" value="heavy" />
+          <span>
+            <strong>Tandoor, wok &amp; fry</strong>
+            <small>Tandoors, wok ranges, deep fryers</small>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="hp__out theme-dark">
+    <div class="hp__sheet">
+      <div class="hp__sheet-head">
+        <span>Plan view</span>
+        <span data-out="scale">Not to scale</span>
+      </div>
+      <svg class="hp__svg" viewBox="0 0 640 380" role="img" aria-labelledby={`${id}-svg-title`} data-hp-svg>
+        <title id={`${id}-svg-title`}>Plan view of the suggested canopy over the cooking line</title>
+        <defs>
+          <pattern id={`${id}-hatch`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(141,184,226,.35)" stroke-width="1.5"></line>
+          </pattern>
+          <pattern id={`${id}-filter`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(242,107,53,.55)" stroke-width="1.2"></line>
+          </pattern>
+        </defs>
+        <g data-layer="drawing"></g>
+      </svg>
+      <ul class="hp__legend" aria-hidden="true">
+        <li><i class="lg lg--hood"></i>Canopy</li>
+        <li><i class="lg lg--line"></i>Cooking line</li>
+        <li><i class="lg lg--filter"></i>Baffle filters</li>
+        <li class="hp__legend-wall"><i class="lg lg--wall"></i>Wall</li>
+      </ul>
+    </div>
+
+    <dl class="hp__specs" aria-live="polite">
+      <div>
+        <dt>Suggested canopy</dt>
+        <dd data-out="size">3,300 × 1,050 mm</dd>
+      </div>
+      <div>
+        <dt>Overhang</dt>
+        <dd data-out="overhang">150 mm front &amp; open ends</dd>
+      </div>
+      <div>
+        <dt>Mounting height</dt>
+        <dd>≈ 2,000 mm floor to lower edge</dd>
+      </div>
+      <div>
+        <dt>Baffle filters</dt>
+        <dd data-out="filters">≈ 7 × 500 mm modules</dd>
+      </div>
+    </dl>
+
+    <p class="hp__advice">
+      <Icon name="hood" size={20} />
+      <span data-out="advice"></span>
+    </p>
+
+    <div class="btn-row hp__actions">
+      <a class="btn btn--primary" href="/contact" data-hp-send>
+        <span>Send this plan to Freshvent</span>
+        <span class="btn__arrow" aria-hidden="true"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
+      </a>
+      <a class="btn btn--ghost btn--whatsapp" href={whatsappLink()} target="_blank" rel="noopener" data-hp-wa>
+        <Icon name="whatsapp" /><span>WhatsApp it</span>
+      </a>
+    </div>
+
+    <p class="hp__note">
+      Indicative only. Final sizing is confirmed on site against your actual equipment, airflow and duct route.
+    </p>
+  </div>
+</div>
+
+<style>
+  .hp {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+  }
+
+  /* Controls ---------------------------------------------------------- */
+  .hp__controls {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  }
+
+  .hp__field {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .hp__label {
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .hp__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .hp__val {
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-stretch: var(--stretch-heading);
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hp__scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-faint);
+  }
+
+  /* Segmented control */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--steel-100);
+  }
+
+  .seg label {
+    position: relative;
+  }
+
+  .seg input,
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .seg span {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: var(--r-pill);
+    font-size: 0.9375rem;
+    font-weight: 560;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out);
+  }
+
+  .seg input:checked + span {
+    background: var(--steel-0);
+    color: var(--text-strong);
+    box-shadow: 0 1px 2px rgb(10 28 46 / 0.1), 0 4px 12px -4px rgb(10 28 46 / 0.15);
+  }
+
+  .seg input:focus-visible + span,
+  .choice input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Choice cards */
+  .choice {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .choice span {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.9rem 3rem 0.9rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+
+  .choice span::after {
+    content: '';
+    position: absolute;
+    right: 1.1rem;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 1.5px solid var(--steel-300);
+    transition: all var(--dur) var(--ease-out);
+  }
+
+  .choice strong {
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+
+  .choice small {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .choice span:hover {
+    border-color: var(--line-strong);
+  }
+
+  .choice input:checked + span {
+    border-color: var(--blue-600);
+    background: var(--blue-50);
+  }
+
+  .choice input:checked + span::after {
+    border: 5.5px solid var(--blue-600);
+  }
+
+  /* Range */
+  .range {
+    --p: 20%;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--blue-600) var(--p), var(--steel-200) var(--p));
+  }
+
+  .range::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--steel-200);
+  }
+
+  .range::-moz-range-progress {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--blue-600);
+  }
+
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: var(--steel-0);
+    border: 2px solid var(--blue-600);
+    box-shadow: 0 2px 8px rgb(10 28 46 / 0.2);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--steel-0);
+    border: 2px solid var(--blue-600);
+    box-shadow: 0 2px 8px rgb(10 28 46 / 0.2);
+  }
+
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+
+  .range:focus-visible {
+    outline: none;
+  }
+
+  .range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* Output ------------------------------------------------------------ */
+  .hp__out {
+    display: grid;
+    gap: 1.75rem;
+    align-content: start;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    background:
+      linear-gradient(rgb(141 184 226 / 0.05) 1px, transparent 1px) -1px -1px / 24px 24px,
+      linear-gradient(90deg, rgb(141 184 226 / 0.05) 1px, transparent 1px) -1px -1px / 24px 24px,
+      var(--ink-900);
+  }
+
+  .hp__sheet {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: rgb(6 19 34 / 0.5);
+  }
+
+  .hp__sheet-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .hp__svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .hp__svg :global(text) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    fill: var(--text-muted);
+  }
+
+  .hp__svg :global(.t-strong) {
+    fill: #fff;
+    font-size: 13px;
+  }
+
+  .hp__svg :global(.t-accent) {
+    fill: var(--orange-500);
+  }
+
+  .hp__svg :global(.hood) {
+    fill: rgb(141 184 226 / 0.07);
+    stroke: var(--blue-300);
+    stroke-width: 1.5;
+    stroke-dasharray: 7 5;
+    transition: all 260ms var(--ease-out);
+  }
+
+  .hp__svg :global(.cline) {
+    fill: rgb(255 255 255 / 0.06);
+    stroke: rgb(255 255 255 / 0.55);
+    stroke-width: 1.25;
+  }
+
+  .hp__svg :global(.unit) {
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 1;
+  }
+
+  .hp__svg :global(.burner) {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.4);
+    stroke-width: 1.2;
+  }
+
+  .hp__svg :global(.dim) {
+    stroke: var(--text-faint);
+    stroke-width: 1;
+  }
+
+  .hp__svg :global(.dim-accent) {
+    stroke: var(--orange-500);
+    stroke-width: 1.25;
+  }
+
+  .hp__legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .hp__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .hp[data-layout='island'] .hp__legend-wall {
+    display: none;
+  }
+
+  .lg {
+    width: 16px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .lg--hood {
+    border: 1.5px dashed var(--blue-300);
+  }
+
+  .lg--line {
+    border: 1.25px solid rgb(255 255 255 / 0.55);
+  }
+
+  .lg--filter {
+    background: repeating-linear-gradient(-45deg, rgb(242 107 53 / 0.7) 0 1.5px, transparent 1.5px 4px);
+  }
+
+  .lg--wall {
+    background: repeating-linear-gradient(45deg, rgb(141 184 226 / 0.5) 0 1.5px, transparent 1.5px 4px);
+  }
+
+  .hp__specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .hp__specs > div {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hp__specs > div:nth-child(even) {
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .hp__specs dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .hp__specs dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 560;
+    color: var(--text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hp__specs > div:first-child dd {
+    color: var(--orange-500);
+  }
+
+  .hp__advice {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    color: var(--text);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .hp__advice :global(svg) {
+    flex: none;
+    margin-top: 1px;
+    color: var(--blue-300);
+  }
+
+  .hp__note {
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
+
+  @media (min-width: 1024px) {
+    .hp {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    }
+
+    .hp__controls {
+      border-right: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hp__specs {
+      grid-template-columns: 1fr;
+    }
+
+    .hp__specs > div:nth-child(even) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .hp__actions :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { whatsappLink } from '../data/contact';
+  import { initHoodPlanner } from '../scripts/hood-planner';
+
+  document.querySelectorAll<HTMLElement>('[data-hp]').forEach((el) => initHoodPlanner(el, whatsappLink));
+</script>

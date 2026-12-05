@@ -1,0 +1,272 @@
+---
+import { process } from '../data/site';
+
+interface Props {
+  title?: string;
+  intro?: string;
+  quote?: boolean;
+}
+const {
+  title = 'From first duct to final check.',
+  intro = 'A clear sequence that keeps mechanical and electrical work coordinated, with one team accountable for the result.',
+  quote = true,
+} = Astro.props;
+---
+
+<section class="section theme-dark blueprint proc" aria-labelledby="proc-title" data-proc>
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack" style="--stack:1.25rem">
+        <p class="kicker reveal">How we work</p>
+        <h2 id="proc-title" class="reveal" style="--i:1">{title}</h2>
+      </div>
+      <p class="reveal" style="--i:2">{intro}</p>
+    </div>
+
+    <ol class="proc__steps">
+      <li class="proc__duct" aria-hidden="true">
+        <span class="proc__tube"><span class="proc__air"></span></span>
+      </li>
+      {
+        process.map((step, i) => (
+          <li class="proc__step reveal" style={`--i:${i};--n:${i}`}>
+            <span class="proc__node">
+              <span>{String(i + 1).padStart(2, '0')}</span>
+            </span>
+            <h3 class="proc__title">{step.title}</h3>
+            <p class="proc__text">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      quote && (
+        <figure class="proc__quote reveal">
+          <blockquote>
+            <p>
+              “When the mechanical and electrical teams work separately, you end up with cables in the wrong spot and a
+              panel nobody can reach. That is why we handle both ourselves: one team, one plan.”
+            </p>
+          </blockquote>
+          <figcaption>Freshvent field notes · Planning ventilation for a new restaurant</figcaption>
+        </figure>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .proc {
+    --cycle: 6s;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 70% at 10% 0%, rgb(30 84 130 / 0.28), transparent 70%),
+      var(--ink-900);
+  }
+
+  .proc__steps {
+    position: relative;
+    list-style: none;
+    display: grid;
+    gap: 2.75rem;
+    padding-left: 3.5rem;
+  }
+
+  /* The duct: a tube with travelling air */
+  .proc__duct {
+    position: absolute;
+    left: 14px;
+    top: 8px;
+    bottom: 8px;
+    width: 14px;
+  }
+
+  .proc__tube {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .proc__air {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    height: 28%;
+    top: -30%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, transparent, var(--blue-300) 70%, #fff);
+    opacity: 0.85;
+  }
+
+  [data-inview='true'] .proc__air {
+    animation: proc-air-y var(--cycle) var(--ease-in-out) infinite;
+  }
+
+  @keyframes proc-air-y {
+    0% {
+      top: -30%;
+    }
+    100% {
+      top: 105%;
+    }
+  }
+
+  .proc__step {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .proc__node {
+    position: absolute;
+    left: -3.5rem;
+    top: -0.25rem;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--ink-900);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    transition:
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
+  }
+
+  .proc__node::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1.5px solid var(--orange-500);
+    opacity: 0;
+  }
+
+  [data-inview='true'] .proc__node::after {
+    animation: proc-node var(--cycle) linear infinite;
+    animation-delay: calc(var(--cycle) * (0.08 + var(--n) * 0.24));
+  }
+
+  @keyframes proc-node {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    12% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .proc__title {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+  }
+
+  .proc__text {
+    color: var(--text-muted);
+    max-width: 34ch;
+  }
+
+  .proc__quote {
+    display: grid;
+    gap: 1.25rem;
+    margin: clamp(4rem, 3rem + 4vw, 7rem) 0 0;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+    max-width: 980px;
+  }
+
+  .proc__quote blockquote {
+    margin: 0;
+  }
+
+  .proc__quote p {
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
+    font-weight: 500;
+    font-stretch: var(--stretch-heading);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--text-strong);
+    text-indent: -0.45em;
+  }
+
+  .proc__quote figcaption {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  @media (min-width: 960px) {
+    .proc__steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem;
+      padding-left: 0;
+      padding-top: 5rem;
+    }
+
+    .proc__duct {
+      left: 0;
+      right: 0;
+      top: 14px;
+      bottom: auto;
+      width: auto;
+      height: 14px;
+    }
+
+    .proc__air {
+      top: 3px;
+      bottom: 3px;
+      left: -30%;
+      right: auto;
+      width: 22%;
+      height: auto;
+      background: linear-gradient(90deg, transparent, var(--blue-300) 70%, #fff);
+    }
+
+    [data-inview='true'] .proc__air {
+      animation-name: proc-air-x;
+    }
+
+    @keyframes proc-air-x {
+      0% {
+        left: -25%;
+      }
+      100% {
+        left: 105%;
+      }
+    }
+
+    .proc__node {
+      left: 0;
+      top: -5rem;
+    }
+
+    .proc__step {
+      padding-right: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proc__air {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { observeInView } from '../scripts/reveal';
+  observeInView('[data-proc]', 0.15);
+</script>

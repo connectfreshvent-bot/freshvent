@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ink' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: 'arrow' | 'whatsapp' | 'phone' | 'none';
+  external?: boolean;
+  block?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon = 'arrow',
+  external = false,
+  block = false,
+  class: cls,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  'btn',
+  `btn--${variant}`,
+  size !== 'md' && `btn--${size}`,
+  icon === 'whatsapp' && 'btn--whatsapp',
+  block && 'btn--block',
+  cls,
+];
+---
+
+<a
+  href={href}
+  class:list={classes}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  {...rest}
+>
+  {icon === 'whatsapp' && <Icon name="whatsapp" />}
+  {icon === 'phone' && <Icon name="phone" />}
+  <span><slot /></span>
+  {
+    icon === 'arrow' && (
+      <span class="btn__arrow" aria-hidden="true">
+        <Icon name="arrow-right" />
+        <Icon name="arrow-right" />
+      </span>
+    )
+  }
+</a>

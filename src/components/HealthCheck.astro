@@ -1,0 +1,207 @@
+---
+/** Interactive version of "7 Signs Your Kitchen Exhaust System Needs Attention". */
+import Icon from './Icon.astro';
+import { whatsappLink } from '../data/site';
+
+const signs = [
+  'Smoke escapes around the edges of the hood',
+  'The kitchen feels hotter than it used to',
+  'Grease drips from the hood onto the range or wall',
+  'The fan is louder, or making new noises',
+  'Cooking smells reach the dining area',
+  'The electricity bill has crept up',
+  'Nobody remembers when the ducts were last cleaned',
+];
+---
+
+<section class="hc" data-hc aria-labelledby="hc-title">
+  <div class="hc__head">
+    <p class="kicker">Self-check</p>
+    <h2 id="hc-title" class="hc__title">How is your exhaust doing?</h2>
+    <p class="hc__sub">Tick anything you’ve noticed in the last few weeks.</p>
+  </div>
+
+  <ul class="hc__list">
+    {
+      signs.map((s, i) => (
+        <li>
+          <label class="hc__item">
+            <input type="checkbox" value={s} />
+            <span class="hc__box" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
+            <span class="hc__n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="hc__text">{s}</span>
+          </label>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="hc__result" data-level="0" aria-live="polite">
+    <div class="hc__meter" aria-hidden="true">
+      {signs.map(() => <i />)}
+    </div>
+    <p class="hc__verdict" data-hc-verdict>No warning signs ticked. Keep up the routine: wash filters, empty the grease cup weekly.</p>
+    <a class="btn btn--ink" href={whatsappLink()} target="_blank" rel="noopener" data-hc-cta hidden>
+      <Icon name="whatsapp" />
+      <span>Book a check on WhatsApp</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .hc {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+  }
+
+  .hc__head {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .hc__title {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+
+  .hc__sub {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .hc__list {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .hc__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 2rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.85rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+
+  .hc__item input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hc__box {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--steel-300);
+    border-radius: 6px;
+    color: transparent;
+    transition: all var(--dur) var(--ease-out);
+  }
+
+  .hc__item input:checked + .hc__box {
+    background: var(--orange-500);
+    border-color: var(--orange-500);
+    color: var(--ink-1000);
+  }
+
+  .hc__item input:focus-visible + .hc__box {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .hc__n {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+
+  .hc__text {
+    font-weight: 500;
+    color: var(--text-strong);
+    line-height: 1.4;
+  }
+
+  .hc__item:hover .hc__box {
+    border-color: var(--text-strong);
+  }
+
+  .hc__result {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: 1.25rem;
+    border-radius: var(--r-sm);
+    background: var(--bg-sunken);
+  }
+
+  .hc__meter {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+
+  .hc__meter i {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--steel-200);
+    transition: background-color var(--dur) var(--ease-out);
+  }
+
+  .hc__verdict {
+    font-weight: 560;
+    color: var(--text-strong);
+  }
+
+  .hc__result[data-level='1'] .hc__meter i.on {
+    background: #e0a526;
+  }
+
+  .hc__result[data-level='2'] .hc__meter i.on {
+    background: var(--orange-500);
+  }
+</style>
+
+<script>
+  import { whatsappLink } from '../data/contact';
+
+  document.querySelectorAll<HTMLElement>('[data-hc]').forEach((root) => {
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    const result = root.querySelector<HTMLElement>('.hc__result')!;
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('.hc__meter i'));
+    const verdict = root.querySelector<HTMLElement>('[data-hc-verdict]')!;
+    const cta = root.querySelector<HTMLAnchorElement>('[data-hc-cta]')!;
+
+    const update = () => {
+      const ticked = boxes.filter((b) => b.checked).map((b) => b.value);
+      const n = ticked.length;
+      bars.forEach((b, i) => b.classList.toggle('on', i < n));
+      result.dataset.level = n === 0 ? '0' : n === 1 ? '1' : '2';
+      if (n === 0) {
+        verdict.textContent = 'No warning signs ticked. Keep up the routine: wash filters, empty the grease cup weekly.';
+      } else if (n === 1) {
+        verdict.textContent = 'One sign is worth keeping an eye on. Check the filters first: clogged filters are the most common cause.';
+      } else {
+        verdict.textContent = `${n} signs ticked. That is enough to get the system checked; we will tell you honestly whether it needs a repair, a clean, or just a change to your routine.`;
+      }
+      cta.hidden = n === 0;
+      cta.href = whatsappLink(
+        `Hi Freshvent, I'd like my kitchen exhaust checked. Signs I've noticed:\n${ticked.map((t) => `• ${t}`).join('\n')}`,
+      );
+    };
+    boxes.forEach((b) => b.addEventListener('change', update));
+    update();
+  });
+</script>

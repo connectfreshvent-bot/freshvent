@@ -1,0 +1,150 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  featured?: boolean;
+  index?: number;
+}
+
+const { post, featured = false, index = 0 } = Astro.props;
+const { title, description, date, readingTime, cover, coverAlt } = post.data;
+const dateLabel = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<article class:list={['pc', featured && 'pc--featured', 'reveal']} style={`--i:${index}`}>
+  <a href={`/blog/${post.id}`} class="pc__link">
+    <div class="pc__media chamfer">
+      <Picture
+        src={cover}
+        alt={coverAlt}
+        formats={['avif', 'webp']}
+        widths={featured ? [640, 960, 1100] : [420, 640, 800]}
+        sizes={featured ? '(min-width: 1024px) 720px, 100vw' : '(min-width: 1024px) 400px, 100vw'}
+      />
+    </div>
+    <div class="pc__body">
+      <p class="pc__meta">
+        <time datetime={date.toISOString()}>{dateLabel}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime} min read</span>
+      </p>
+      <h3 class="pc__title">{title}</h3>
+      <p class="pc__desc">{description}</p>
+      <span class="pc__more">
+        Read article <Icon name="arrow-right" size={18} />
+      </span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .pc__link {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    height: 100%;
+  }
+
+  .pc__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--steel-100);
+  }
+
+  .pc__media :global(picture),
+  .pc__media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pc__media :global(img) {
+    object-fit: cover;
+    transition: transform 1.1s var(--ease-out);
+  }
+
+  .pc__link:hover .pc__media :global(img) {
+    transform: scale(1.04);
+  }
+
+  .pc__body {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .pc__meta {
+    display: flex;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .pc__title {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    transition: color var(--dur) var(--ease-out);
+  }
+
+  .pc__link:hover .pc__title {
+    color: var(--blue-600);
+  }
+
+  .pc__desc {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .pc__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--text-strong);
+  }
+
+  .pc__more :global(svg) {
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .pc__link:hover .pc__more :global(svg) {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 1024px) {
+    .pc--featured .pc__link {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .pc--featured .pc__media {
+      aspect-ratio: 16 / 11;
+    }
+
+    .pc--featured .pc__title {
+      font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .pc--featured .pc__desc {
+      font-size: 1.0625rem;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
+  }
+</style>

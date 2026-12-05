@@ -1,0 +1,369 @@
+---
+import { Picture } from 'astro:assets';
+import AirflowLines from '../AirflowLines.astro';
+import Button from '../Button.astro';
+import { photos, site, whatsappLink } from '../../data/site';
+
+const specs = [
+  { k: 'One contractor', v: 'Mechanical and electrical under one roof' },
+  { k: 'Hood to handover', v: 'Fabrication, installation, commissioning' },
+  { k: 'Pan-India', v: `Based in ${site.base}, installing nationwide` },
+  { k: 'Tested', v: 'Every system checked before sign-off' },
+];
+
+/* Callouts are positioned against the photo's native 1100×738 frame */
+const notes = [
+  { x: 53, y: 25, label: 'Baffle grease filters', side: 'right' },
+  { x: 33.5, y: 46, label: 'Cable tray & controls', side: 'right' },
+  { x: 84, y: 12, label: 'Stainless steel canopy', side: 'left' },
+];
+---
+
+<section class="hero theme-dark blueprint" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    <p class="kicker reveal">Commercial kitchen ventilation · Pan-India</p>
+    <h1 id="hero-title" class="display hero__title reveal" style="--i:1">
+      Engineering better <span class="hero__em">kitchen airflow.</span>
+    </h1>
+
+    <div class="hero__grid">
+      <div class="hero__ducts" aria-hidden="true">
+        <AirflowLines lines={5} gap={14} bendX={300} startY={-178} drop={262} accentLine={2} />
+      </div>
+      <div class="hero__copy">
+        <p class="lede reveal" style="--i:2">
+          From exhaust hoods and duct fabrication to mechanical and electrical integration, testing and commissioning:
+          complete ventilation systems for commercial kitchens, delivered by one accountable team.
+        </p>
+        <div class="btn-row reveal" style="--i:3">
+          <Button href="/contact" size="lg">Get a free quote</Button>
+          <Button
+            href={whatsappLink('Hi Freshvent, I would like to discuss a kitchen ventilation project.')}
+            variant="ghost"
+            icon="whatsapp"
+            size="lg"
+            external
+          >
+            Chat on WhatsApp
+          </Button>
+        </div>
+      </div>
+
+      <figure class="hero__visual reveal" style="--i:2">
+        <div class="hero__frame chamfer">
+          <Picture
+            src={photos.heroKitchen.src}
+            alt={photos.heroKitchen.alt}
+            formats={['avif', 'webp']}
+            widths={[560, 760, 1100]}
+            sizes="(min-width: 1100px) 620px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="hero__img"
+          />
+          <div class="hero__notes" aria-hidden="true">
+            {
+              notes.map((n, i) => (
+                <span class:list={['note', `note--${n.side}`]} style={`--x:${n.x}%;--y:${n.y}%;--i:${i}`}>
+                  <i class="note__dot" />
+                  <i class="note__line" />
+                  <span class="note__label">{n.label}</span>
+                </span>
+              ))
+            }
+          </div>
+        </div>
+        <figcaption class="hero__caption">
+          <span>Fig. 01</span>
+          <span>Full-line exhaust hood · completed installation</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="container">
+    <ul class="hero__specs">
+      {
+        specs.map((s, i) => (
+          <li class="reveal" style={`--i:${i + 3}`}>
+            <span class="hero__spec-n">{String(i + 1).padStart(2, '0')}</span>
+            <strong>{s.k}</strong>
+            <span>{s.v}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--header-h) + clamp(3rem, 1.5rem + 5vw, 6.5rem));
+    background:
+      radial-gradient(70% 60% at 78% 30%, rgb(30 84 130 / 0.32), transparent 70%),
+      radial-gradient(50% 50% at 10% 100%, rgb(30 84 130 / 0.18), transparent 70%),
+      var(--ink-950);
+  }
+
+  .hero__inner {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .hero__title {
+    max-width: 18ch;
+  }
+
+  .hero__em {
+    display: block;
+    color: var(--blue-300);
+  }
+
+  .hero__grid {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+    margin-top: clamp(0.5rem, 0rem + 2vw, 2rem);
+  }
+
+  /* Duct runs: origin at the bottom-left of the grid; they pass under the buttons, then drop below the photo */
+  .hero__ducts {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 1px;
+    height: 1px;
+    z-index: -1;
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+    max-width: 560px;
+  }
+
+  .hero__copy .lede {
+    color: var(--text);
+  }
+
+  /* Visual ------------------------------------------------------------ */
+  .hero__visual {
+    margin: 0;
+  }
+
+  .hero__frame {
+    position: relative;
+    aspect-ratio: 1100 / 738;
+    background: var(--ink-800);
+    box-shadow: var(--shadow-3);
+  }
+
+  .hero__frame :global(picture),
+  .hero__frame :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__frame :global(img) {
+    object-fit: cover;
+  }
+
+  .hero__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(6 19 34 / 0) 55%, rgb(6 19 34 / 0.45));
+    pointer-events: none;
+  }
+
+  .hero__caption {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .hero__caption span:first-child {
+    color: var(--orange-500);
+  }
+
+  /* Callouts */
+  .hero__notes {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+  }
+
+  .note {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: flex;
+    align-items: center;
+  }
+
+  .note--left {
+    flex-direction: row-reverse;
+    transform: translateX(-100%);
+  }
+
+  .note__dot {
+    position: relative;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: -5px;
+    border-radius: 50%;
+    background: var(--orange-500);
+    box-shadow: 0 0 0 3px rgb(6 19 34 / 0.6);
+  }
+
+  .note--left .note__dot {
+    transform: translateX(100%);
+    margin-right: -5px;
+  }
+
+  .note__dot::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--orange-500);
+    opacity: 0;
+    animation: note-ping 2.8s var(--ease-out) infinite;
+    animation-delay: calc(1.2s + var(--i) * 0.5s);
+  }
+
+  .note__line {
+    width: 34px;
+    height: 1px;
+    margin-inline: 4px;
+    background: rgb(255 255 255 / 0.7);
+  }
+
+  .note__label {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: var(--r-xs);
+    background: rgb(6 19 34 / 0.82);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  @keyframes note-ping {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.6);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  /* Specs strip ------------------------------------------------------- */
+  .hero__specs {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: clamp(3.5rem, 2rem + 5vw, 6rem);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .hero__specs li {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    padding: 1.5rem 1.25rem 2.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero__specs li:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+
+  .hero__specs li:nth-child(even) {
+    padding-left: 1.25rem;
+  }
+
+  .hero__spec-n {
+    margin-bottom: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    color: var(--orange-500);
+  }
+
+  .hero__specs strong {
+    color: var(--text-strong);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .hero__specs li > span:last-child {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 720px) {
+    .hero__notes {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(3rem, 1rem + 4vw, 6rem);
+      align-items: start;
+    }
+
+    .hero__copy {
+      padding-top: 0.5rem;
+    }
+
+    .hero__ducts {
+      display: block;
+    }
+
+    .hero__specs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 0;
+      margin-top: 11.5rem;
+    }
+
+    .hero__specs li {
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+      padding: 1.75rem 1.5rem 3rem;
+    }
+
+    .hero__specs li:first-child {
+      padding-left: 0;
+    }
+
+    .hero__specs li:last-child {
+      border-right: 0;
+    }
+
+    .hero__specs li:nth-child(even) {
+      padding-left: 1.5rem;
+    }
+  }
+</style>

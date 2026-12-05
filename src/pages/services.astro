@@ -1,0 +1,387 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Process from '../components/Process.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/Button.astro';
+import { services } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Services', href: '/services' },
+];
+
+const serviceLd = services.map((s) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  description: s.description,
+  serviceType: s.title,
+  areaServed: { '@type': 'Country', name: 'India' },
+  provider: { '@id': 'https://freshvent.in/#business' },
+  url: `https://freshvent.in/services#${s.id}`,
+}));
+---
+
+<Base
+  title="Kitchen Exhaust Hood & Duct Installation Services | Freshvent"
+  description="Commercial exhaust hood installation, mechanical ventilation, electrical installation, duct fabrication, and testing and commissioning. Delivered on their own or as one complete system, across India."
+  breadcrumbs={crumbs}
+  jsonLd={serviceLd}
+>
+  <PageHero
+    kicker="Services"
+    title="Commercial kitchen ventilation, <em>end to end.</em>"
+    lede="Exhaust hoods, ducting, mechanical and electrical works and commissioning from one contractor. Every service below can be delivered on its own or as part of a complete ventilation system."
+    crumbs={crumbs}
+  />
+
+  <nav class="subnav" aria-label="Services on this page" data-subnav>
+    <div class="container">
+      <ul>
+        {
+          services.map((s, i) => (
+            <li>
+              <a href={`#${s.id}`} data-subnav-link>
+                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                {s.short}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  <div class="svc-list">
+    {
+      services.map((s, i) => (
+        <section id={s.id} class:list={['svc', i % 2 === 1 && 'svc--flip']} aria-labelledby={`${s.id}-title`} data-spy>
+          <div class="container svc__grid">
+            <div class="svc__body">
+              <p class="svc__num reveal">
+                <span class="svc__icon">
+                  <Icon name={s.icon} size={22} />
+                </span>
+                Service {String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}
+              </p>
+              <h2 id={`${s.id}-title`} class="svc__title reveal" style="--i:1">
+                {s.title}
+              </h2>
+              <p class="svc__desc reveal" style="--i:2">
+                {s.description}
+              </p>
+              <ul class="svc__spec reveal" style="--i:3">
+                {s.bullets.map((b, j) => (
+                  <li>
+                    <span class="svc__spec-n">{String.fromCharCode(65 + j)}</span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="reveal" style="--i:4">
+                <Button href={`/contact?service=${s.id}#enquiry`} variant="ink">
+                  Discuss {s.short.toLowerCase()}
+                </Button>
+              </div>
+            </div>
+            <div class="svc__media chamfer reveal" style="--i:1">
+              <Picture
+                src={s.photo.src}
+                alt={s.photo.alt}
+                formats={['avif', 'webp']}
+                widths={[480, 720, 1000]}
+                sizes="(min-width: 1024px) 560px, 100vw"
+              />
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="section section--flush-top">
+    <div class="container">
+      <a href="/hood-planner" class="teaser reveal">
+        <span class="teaser__icon"><Icon name="ruler" size={26} /></span>
+        <span class="teaser__copy">
+          <span class="kicker">Planning a new hood?</span>
+          <span class="teaser__title">Get a starting canopy size for your cooking line with the hood planner.</span>
+        </span>
+        <span class="teaser__go"><Icon name="arrow-right" size={22} /></span>
+      </a>
+    </div>
+  </section>
+
+  <Process />
+  <CtaBand />
+</Base>
+
+<style>
+  /* Sticky in-page navigation ---------------------------------------- */
+  .subnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(250 251 252 / 0.97);
+    border-bottom: 1px solid var(--line);
+    transition: top 420ms var(--ease-out);
+  }
+
+  :global(.hdr[data-hidden='false'][data-state='scrolled']) ~ :global(main) .subnav {
+    top: var(--header-h);
+  }
+
+  .subnav ul {
+    list-style: none;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 0.75rem;
+  }
+
+  .subnav ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .subnav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 40px;
+    padding: 0 1rem;
+    border-radius: var(--r-pill);
+    font-size: 0.9375rem;
+    font-weight: 540;
+    white-space: nowrap;
+    color: var(--text-muted);
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+
+  .subnav a .mono {
+    font-size: 0.6875rem;
+    color: var(--text-faint);
+  }
+
+  .subnav a:hover {
+    color: var(--text-strong);
+  }
+
+  .subnav a.is-current {
+    background: var(--ink-900);
+    color: #fff;
+  }
+
+  .subnav a.is-current .mono {
+    color: var(--orange-500);
+  }
+
+  /* Service sections -------------------------------------------------- */
+  .svc {
+    padding-block: clamp(4rem, 2.5rem + 5vw, 7.5rem);
+    scroll-margin-top: 64px;
+  }
+
+  .svc + .svc {
+    border-top: 1px solid var(--line);
+  }
+
+  .svc__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .svc__body {
+    display: grid;
+    gap: 1.4rem;
+    justify-items: start;
+  }
+
+  .svc__num {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .svc__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    color: var(--blue-600);
+  }
+
+  .svc__title {
+    font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem);
+    letter-spacing: -0.035em;
+    max-width: 16ch;
+  }
+
+  .svc__desc {
+    font-size: var(--fs-lede);
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 54ch;
+  }
+
+  .svc__spec {
+    list-style: none;
+    width: 100%;
+    max-width: 560px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+  }
+
+  .svc__spec li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    align-items: baseline;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+    color: var(--text-strong);
+  }
+
+  .svc__spec-n {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--orange-600);
+  }
+
+  .svc__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--steel-100);
+  }
+
+  .svc__media :global(picture),
+  .svc__media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .svc__media :global(img) {
+    object-fit: cover;
+  }
+
+  @media (min-width: 1024px) {
+    .svc__grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(3rem, 1rem + 5vw, 7rem);
+    }
+
+    .svc--flip .svc__media {
+      order: -1;
+    }
+  }
+
+  /* Planner teaser ---------------------------------------------------- */
+  .teaser {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out);
+  }
+
+  .teaser:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+  }
+
+  .teaser__icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--orange-100);
+    color: var(--orange-600);
+  }
+
+  .teaser__copy {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .teaser__title {
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+    font-weight: 600;
+    font-stretch: var(--stretch-heading);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text-strong);
+  }
+
+  .teaser__go {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ink-900);
+    color: #fff;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .teaser:hover .teaser__go {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 640px) {
+    .teaser {
+      grid-template-columns: 1fr auto;
+    }
+
+    .teaser__icon {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Scrollspy for the service sub-navigation
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-subnav-link]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-spy]'));
+  if (links.length && 'IntersectionObserver' in window) {
+    const setCurrent = (id: string) => {
+      links.forEach((a) => {
+        const on = a.hash === `#${id}`;
+        a.classList.toggle('is-current', on);
+        if (on) {
+          a.setAttribute('aria-current', 'true');
+          const ul = a.closest('ul');
+          if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.offsetLeft - 24, behavior: 'smooth' });
+        } else a.removeAttribute('aria-current');
+      });
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id));
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>
